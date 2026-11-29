@@ -18,6 +18,24 @@ class AdminPageController extends Controller
 {
     public const SECTIONS = ['reports', 'road-closures', 'alerts', 'users', 'companies', 'subscriptions', 'payments', 'contacts', 'subscription-plans'];
 
+    public function rainfall(): View
+    {
+        $reports = Report::query()->publiclyVisible()->where('status', 'approved')
+            ->where('created_at', '>=', now()->subDay())
+            ->latest()->limit(200)->get()
+            ->map(fn (Report $report) => [
+                'lat' => (float) $report->latitude, 'lng' => (float) $report->longitude,
+                'title' => $report->title, 'type' => 'report', 'url' => route('reports.show', $report->public_id),
+            ]);
+        $closures = RoadClosure::query()->currentlyActive()->latest()->limit(200)->get()
+            ->map(fn (RoadClosure $closure) => [
+                'lat' => (float) $closure->latitude, 'lng' => (float) $closure->longitude,
+                'title' => $closure->title, 'type' => 'closure',
+            ]);
+
+        return view('admin.rainfall', ['markers' => $reports->concat($closures)->values()]);
+    }
+
     public function dashboard(): View
     {
         $trend = Report::query()->where('created_at', '>=', now()->subDays(6)->startOfDay())

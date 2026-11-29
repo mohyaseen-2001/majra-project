@@ -112,6 +112,6 @@ npm run build               # Build production frontend assets
 ### Road closures, rainfall and company routes
 
 - In Admin → Road closures, paste a public closure announcement and its URL to prepare a draft with the configured Gemini key. Review the proposed text, enter the location and dates, and save it to publish. Source details can also be entered manually.
-- On the citizen map, compare model-estimated rainfall in the last complete hour and three hours at selected locations. Published reports and active closures appear separately.
+- The admin rainfall map and the paid company route map show model-estimated rainfall in the last complete hour and three hours at selected locations. The citizen map keeps its general weather card, reports, and active closures.
 - A company with an active paid plan can draw a route and see hazards within approximately 500 m. The distance identifies nearby hazards for review and does not determine whether a road segment is blocked.
 - Companies can opt in to route email notifications. Configure a delivery mailer and a reachable `APP_URL` for actual email links. With the default `log` mailer, delivery is simulated in the Laravel log. Run `php artisan company-routes:notify` to scan manually, or use the scheduler above.

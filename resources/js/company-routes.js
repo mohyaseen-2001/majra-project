@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { attachRainfallLayer } from './rainfall-layer';
 
 const element = document.getElementById('company-route-map');
 if (element) {
@@ -62,4 +63,5 @@ if (element) {
         }
     });
     draw();
+    attachRainfallLayer(map, document.querySelector('[data-rainfall-endpoint]'));
 }

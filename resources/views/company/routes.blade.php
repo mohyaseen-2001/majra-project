@@ -21,6 +21,7 @@
             </form>
         @endif
         <div id="company-route-map" class="leaflet-map" aria-label="خريطة مسارات الشركة"></div>
+        <x-rainfall-controls />
 
         <details class="citizen-card route-editor" @if(!$selected || $errors->has('points') || $errors->has('points_json') || $errors->has('name')) open @endif>
             <summary>رسم مسار جديد</summary>

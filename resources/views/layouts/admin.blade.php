@@ -16,6 +16,7 @@
             @foreach($links as [$key,$label,$icon])
                 <a class="admin-menu-link {{ request()->routeIs($key === 'dashboard' ? 'admin.dashboard' : 'admin.section') && (request()->route('section') === $key || ($key === 'dashboard' && request()->routeIs('admin.dashboard'))) ? 'active' : '' }}" href="{{ $key === 'dashboard' ? route('admin.dashboard') : route('admin.section', ['section' => $key]) }}"><span>{{ $icon }}</span>{{ $label }}</a>
             @endforeach
+            <a class="admin-menu-link {{ request()->routeIs('admin.rainfall') ? 'active' : '' }}" href="{{ route('admin.rainfall') }}"><span aria-hidden="true">☂</span>متابعة الهطول</a>
         </nav>
         <div class="sidebar-bottom"><div class="service-heartbeat"><i></i><span>نبض مَجرى<small>الاتصال مستقر</small></span></div><a href="{{ route('home') }}">عرض الموقع ↗</a></div>
     </aside>

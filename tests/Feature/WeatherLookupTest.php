@@ -2,11 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Models\Company;
+use App\Models\SubscriptionPlan;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class WeatherLookupTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_rainfall_totals_use_only_complete_contiguous_hours_even_across_midnight(): void
     {
         $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-29 00:15', 'Asia/Amman'));
@@ -19,11 +25,28 @@ class WeatherLookupTest extends TestCase
             ],
         ])]);
 
-        $this->getJson('/api/weather?latitude=31.9&longitude=35.9')->assertOk()
+        $coordinates = '?latitude=31.9&longitude=35.9';
+        $this->getJson('/api/weather'.$coordinates)->assertOk()->assertJsonMissingPath('recent_precipitation');
+        $this->getJson('/api/rainfall'.$coordinates)->assertUnauthorized();
+        $this->actingAs(User::factory()->citizen()->create())
+            ->getJson('/api/rainfall'.$coordinates)->assertForbidden();
+        $this->get('/map')->assertOk()->assertDontSee('data-rainfall-endpoint', false);
+        $this->get('/admin/rainfall')->assertForbidden();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/admin/rainfall')->assertOk()->assertSee('data-rainfall-endpoint', false);
+        $this->getJson('/api/rainfall'.$coordinates)->assertOk()
             ->assertJsonPath('recent_precipitation.hour_1_mm', 3.3)
             ->assertJsonPath('recent_precipitation.hours_3_mm', 6.6)
             ->assertJsonPath('recent_precipitation.estimated', true)
             ->assertJsonPath('recent_precipitation.period_ends_at', '2026-11-29T00:00:00+03:00');
+
+        $company = Company::factory()->for(User::factory()->create(['role' => 'company']))->create();
+        $this->actingAs($company->user)->getJson('/api/rainfall'.$coordinates)->assertForbidden();
+        $plan = SubscriptionPlan::create(['slug' => 'monitor', 'name' => 'Monitor', 'price' => 19]);
+        $company->subscriptions()->create(['subscription_plan_id' => $plan->id, 'status' => 'active', 'ends_at' => now()->addMonth()]);
+        $this->get('/company/routes')->assertOk()->assertSee('data-rainfall-endpoint', false);
+        $this->getJson('/api/rainfall'.$coordinates)->assertOk()->assertJsonPath('recent_precipitation.hours_3_mm', 6.6);
     }
 
     public function test_weather_matches_the_current_hour_and_preserves_last_update_on_outage(): void

@@ -8,6 +8,8 @@ use App\Http\Controllers\SafetyAssistantController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('weather', [PublicMapDataController::class, 'weather'])->middleware('throttle:30,1');
+Route::get('rainfall', [PublicMapDataController::class, 'rainfall'])
+    ->middleware(['web', 'auth', 'role:admin,company', 'throttle:30,1'])->name('rainfall');
 Route::get('hospitals', [PublicMapDataController::class, 'hospitals'])->middleware('throttle:10,1');
 Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
 Route::post('safety-assistant', SafetyAssistantController::class)->middleware('throttle:20,1')->name('safety-assistant');

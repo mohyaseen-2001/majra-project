@@ -11,16 +11,38 @@ class PublicMapDataController extends Controller
 {
     public function weather(Request $request, OpenMeteoService $weather): JsonResponse
     {
-        $location = $request->validate([
-            'latitude' => ['required', 'numeric', 'between:29,33.5'],
-            'longitude' => ['required', 'numeric', 'between:34.8,39.4'],
-        ]);
+        $location = $this->coordinates($request);
         $data = $weather->current((float) $location['latitude'], (float) $location['longitude']);
+        unset($data['recent_precipitation']);
         if ($data['available'] ?? false) {
             $data['condition'] = $weather->conditionLabel(isset($data['current']['weather_code']) ? (int) $data['current']['weather_code'] : null);
         }
 
         return response()->json($data, ($data['available'] ?? false) ? 200 : 503);
+    }
+
+    public function rainfall(Request $request, OpenMeteoService $weather): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($user->hasRole('admin') || $user->company?->subscriptions()->current()->paidPlan()->exists(), 403);
+
+        $location = $this->coordinates($request);
+        $data = $weather->current((float) $location['latitude'], (float) $location['longitude']);
+        $rainfall = $data['recent_precipitation'] ?? null;
+
+        return response()->json([
+            'source' => $data['source'],
+            'stale' => $data['stale'],
+            'recent_precipitation' => $rainfall,
+        ], $rainfall === null ? 503 : 200);
+    }
+
+    private function coordinates(Request $request): array
+    {
+        return $request->validate([
+            'latitude' => ['required', 'numeric', 'between:29,33.5'],
+            'longitude' => ['required', 'numeric', 'between:34.8,39.4'],
+        ]);
     }
 
     public function hospitals(Request $request, HospitalFinderService $hospitals): JsonResponse

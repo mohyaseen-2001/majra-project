@@ -47,6 +47,7 @@ Route::view('/payment/cancel', 'pages.payment-cancel')->name('payment.cancel');
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminPageController::class, 'dashboard'])->name('dashboard');
+    Route::get('/rainfall', [AdminPageController::class, 'rainfall'])->name('rainfall');
     Route::get('/{section}', [AdminPageController::class, 'section'])->whereIn('section', AdminPageController::SECTIONS)->name('section');
 });
 
