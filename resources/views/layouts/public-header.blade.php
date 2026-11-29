@@ -1,5 +1,5 @@
 <header class="site-header">
-    <a class="brand" href="{{ route('home') }}"><span class="brand-mark"><span></span><span></span><span></span></span><span>مَجرى<small>غرفة عمليات السيول</small></span></a>
+    <a class="brand" href="{{ route('home') }}">@include('layouts.brand-mark')<span>مَجرى<small>غرفة عمليات السيول</small></span></a>
     <nav class="site-nav">
         <a href="{{ route('about') }}">عن مَجرى</a>
         <a href="{{ route('safety') }}">دليل السلامة</a>

@@ -75,6 +75,6 @@
         </section>
     </main>
 
-    <footer class="site-footer"><a class="brand" href="{{ route('home') }}"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>مَجرى<small>Orange Coding Academy · مشروع تخرج</small></span></a><span>المعلومة الموثوقة تصنع فرقاً.</span><span>الأردن · <span id="year">{{ date('Y') }}</span></span></footer>
+    <footer class="site-footer"><a class="brand" href="{{ route('home') }}">@include('layouts.brand-mark')<span>مَجرى<small>Orange Coding Academy · مشروع تخرج</small></span></a><span>المعلومة الموثوقة تصنع فرقاً.</span><span>الأردن · <span id="year">{{ date('Y') }}</span></span></footer>
 </body>
 </html>

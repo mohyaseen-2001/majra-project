@@ -1,3 +1,4 @@
+<link rel="icon" type="image/svg+xml" href="{{ asset('images/majra-logo.svg') }}">
 <script>
     try {
         const root = document.documentElement;

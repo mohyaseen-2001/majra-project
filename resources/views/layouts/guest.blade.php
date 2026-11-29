@@ -20,7 +20,7 @@
         <main class="auth-shell">
             <section class="auth-card">
                 <div class="auth-brand">
-                    <a class="brand" href="{{ route('home') }}"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>مَجرى<small>غرفة عمليات السيول</small></span></a>
+                    <a class="brand" href="{{ route('home') }}">@include('layouts.brand-mark')<span>مَجرى<small>غرفة عمليات السيول</small></span></a>
                     <a href="{{ route('home') }}">الرئيسية</a>
                 </div>
                 {{ $slot }}

@@ -9,7 +9,7 @@
 </head>
 <body class="admin-body"><div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar">
-        <a class="brand admin-brand" href="{{ route('admin.dashboard') }}"><span class="brand-mark"><span></span><span></span><span></span></span><span>مَجرى<small>غرفة العمليات</small></span></a>
+        <a class="brand admin-brand" href="{{ route('admin.dashboard') }}">@include('layouts.brand-mark')<span>مَجرى<small>غرفة العمليات</small></span></a>
         <div class="sidebar-label">المراقبة والتحكم</div>
         <nav class="admin-menu">
             @php($links = [['dashboard','الرئيسية','◈'],['reports','البلاغات','⌁'],['road-closures','إغلاقات الطرق','⊘'],['alerts','التنبيهات','!'],['users','المواطنون','◎'],['companies','الشركات','▤'],['subscriptions','الاشتراكات','◇'],['payments','المدفوعات','＄'],['contacts','رسائل التواصل','✉'],['subscription-plans','الباقات','▦']])

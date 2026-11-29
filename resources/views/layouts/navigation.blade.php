@@ -1,5 +1,5 @@
 <nav class="ops-nav">
-    <a class="brand" href="{{ route('home') }}"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>مَجرى<small>غرفة عمليات السيول</small></span></a>
+    <a class="brand" href="{{ route('home') }}">@include('layouts.brand-mark')<span>مَجرى<small>غرفة عمليات السيول</small></span></a>
     <div class="ops-nav-links">
         @if(Auth::user()->hasRole('citizen'))
             <a href="{{ route('map') }}">الخريطة</a><a href="{{ route('feed') }}">البلاغات</a><a href="{{ route('reports.create') }}">أرسل بلاغاً</a>
