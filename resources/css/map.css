@@ -20,3 +20,6 @@
     line-height: 1;
     box-shadow: 0 2px 5px #0005;
 }
+.rain-layer { margin-block: 16px; }
+.rain-layer .text-link { margin-inline-start: 12px; }
+.rain-layer p:empty { display: none; }

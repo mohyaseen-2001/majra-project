@@ -7,6 +7,25 @@ use Tests\TestCase;
 
 class WeatherLookupTest extends TestCase
 {
+    public function test_rainfall_totals_use_only_complete_contiguous_hours_even_across_midnight(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-29 00:15', 'Asia/Amman'));
+        Http::fake(['https://api.open-meteo.com/*' => Http::response([
+            'latitude' => 31.9, 'longitude' => 35.9,
+            'current' => ['time' => '2026-11-29T00:15'],
+            'hourly' => [
+                'time' => ['2026-11-28T22:00', '2026-11-28T23:00', '2026-11-29T00:00', '2026-11-29T01:00'],
+                'precipitation' => [1.1, 2.2, 3.3, 30],
+            ],
+        ])]);
+
+        $this->getJson('/api/weather?latitude=31.9&longitude=35.9')->assertOk()
+            ->assertJsonPath('recent_precipitation.hour_1_mm', 3.3)
+            ->assertJsonPath('recent_precipitation.hours_3_mm', 6.6)
+            ->assertJsonPath('recent_precipitation.estimated', true)
+            ->assertJsonPath('recent_precipitation.period_ends_at', '2026-11-29T00:00:00+03:00');
+    }
+
     public function test_weather_matches_the_current_hour_and_preserves_last_update_on_outage(): void
     {
         $endpoint = '/api/weather?latitude=31.95&longitude=35.91';

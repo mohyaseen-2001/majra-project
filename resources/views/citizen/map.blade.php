@@ -9,6 +9,13 @@
         </div>
         <div class="map-data-strip"><article class="weather-card"><span class="weather-symbol">☂</span><div><small>طقس عمّان · <span id="weather-source">Open-Meteo</span></small><strong id="weather-main">جارٍ جلب آخر تحديث…</strong><span id="weather-extra">إذا تعذّر المصدر ستظهر آخر بيانات محفوظة.</span></div><button type="button" id="weather-refresh">تحديث</button></article><article class="hospital-card"><div><strong>مستشفيات قريبة</strong><small id="hospital-status" role="status" aria-live="polite">مواقع من OpenStreetMap. حالة التشغيل قد تتغيّر.</small><small id="hospital-source" hidden><a class="text-link" href="https://data.humdata.org/dataset/hotosm_jor_health_facilities" target="_blank" rel="noopener noreferrer">OpenStreetMap / HOT</a> · <time></time></small><small id="location-status" role="status" aria-live="polite"></small><a id="hospital-fallback" class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=hospitals" target="_blank" rel="noopener noreferrer" hidden>ابحث عن المستشفيات في خرائط Google</a></div><button type="button" class="button button-small" id="hospitals-load">اعرض حول مركز الخريطة</button></article></div>
         <div id="majra-map" class="leaflet-map" aria-label="خريطة الأردن والبلاغات"></div>
+        <section class="citizen-card rain-layer">
+            <h2>الهطول المقدّر على الخريطة</h2>
+            <p>حرّك الخريطة للنقطة المطلوبة، ثم أضف تقدير الهطول قرب مركزها. العلامات الزرقاء من نموذج الطقس، وعلامات البلاغات تبيّن مواقع البلاغات المنشورة.</p>
+            <button type="button" class="button button-small" id="rain-add">أضف تقدير الهطول عند مركز الخريطة</button>
+            <button type="button" class="text-link" id="rain-clear">امسح علامات المطر</button>
+            <p id="rain-status" role="status"></p>
+        </section>
         <div class="citizen-grid map-lower-grid">
             <section class="citizen-card"><div class="card-heading"><span class="card-icon">!</span><div><h2>التنبيهات الحالية</h2><p>المصدر والوقت ظاهرين مع كل تنبيه</p></div></div>
                 @forelse($alerts as $alert)
@@ -49,6 +56,52 @@
         };
         majraReports.forEach((entry) => marker(entry, 'report'));
         majraClosures.forEach((entry) => marker(entry, 'closure'));
+        const rainLayer = L.layerGroup().addTo(map);
+        const rainPoints = new Map();
+        const rainButton = document.getElementById('rain-add');
+        const rainStatus = document.getElementById('rain-status');
+        document.getElementById('rain-clear').addEventListener('click', () => {
+            rainLayer.clearLayers();
+            rainPoints.clear();
+            rainStatus.textContent = '';
+        });
+        rainButton.addEventListener('click', async () => {
+            const { lat, lng } = map.getCenter();
+            rainButton.disabled = true;
+            rainStatus.textContent = 'جاري جلب تقدير الهطول…';
+            try {
+                const { data } = await window.axios.get('/api/weather', { params: { latitude: lat, longitude: lng } });
+                const rain = data.recent_precipitation;
+                if (!rain || rain.hour_1_mm === null) {
+                    rainStatus.textContent = 'تقدير الهطول غير متاح لهذه النقطة.';
+                    return;
+                }
+                const latitude = rain.grid_latitude ?? lat;
+                const longitude = rain.grid_longitude ?? lng;
+                const key = latitude.toFixed(3) + ',' + longitude.toFixed(3);
+                if (rainPoints.has(key)) rainLayer.removeLayer(rainPoints.get(key));
+                if (!rainPoints.has(key) && rainPoints.size >= 8) {
+                    const first = rainPoints.keys().next().value;
+                    rainLayer.removeLayer(rainPoints.get(first));
+                    rainPoints.delete(first);
+                }
+                const block = document.createElement('div');
+                const label = 'آخر ساعة مكتملة: ' + rain.hour_1_mm + ' ملم · آخر ٣ ساعات: ' + (rain.hours_3_mm === null ? 'غير متاح' : rain.hours_3_mm + ' ملم');
+                block.textContent = label + ' · نهاية الفترة: ' + new Intl.DateTimeFormat('ar-JO', {
+                    dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Amman',
+                }).format(new Date(rain.period_ends_at)) + ' · Open-Meteo' + (data.stale ? ' · آخر بيانات محفوظة' : '');
+                const point = L.circleMarker([latitude, longitude], { radius: 11, color: '#075985', fillColor: '#38bdf8', fillOpacity: .85, weight: 3 })
+                    .addTo(rainLayer).bindPopup(block).openPopup();
+                rainPoints.set(key, point);
+                rainStatus.textContent = label + (data.stale ? ' · آخر بيانات محفوظة' : '');
+            } catch (error) {
+                rainStatus.textContent = error.response?.status === 422
+                    ? 'حرّك مركز الخريطة إلى نطاق الأردن.'
+                    : 'تعذّر جلب تقدير الهطول.';
+            } finally {
+                rainButton.disabled = false;
+            }
+        });
         const loadWeather = async () => {
             const main = document.getElementById('weather-main'); const extra = document.getElementById('weather-extra');
             try {

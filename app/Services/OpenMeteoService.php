@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Carbon;
 
 class OpenMeteoService
 {
@@ -19,8 +20,9 @@ class OpenMeteoService
                 'latitude' => $latitude,
                 'longitude' => $longitude,
                 'current' => 'temperature_2m,relative_humidity_2m,precipitation,rain,showers,weather_code,wind_speed_10m',
-                'hourly' => 'precipitation_probability',
+                'hourly' => 'precipitation_probability,precipitation',
                 'forecast_days' => 1,
+                'past_days' => 1,
                 'timezone' => 'Asia/Amman',
             ])->throw()->json();
 
@@ -35,6 +37,7 @@ class OpenMeteoService
                 'timezone' => $response['timezone'] ?? 'Asia/Amman',
                 'current' => $response['current'] ?? [],
                 'precipitation_probability' => $this->currentHourProbability($response),
+                'recent_precipitation' => $this->recentPrecipitation($response),
                 'stale' => false,
             ];
             Cache::put($key, $payload, now()->addMinutes(12));
@@ -74,5 +77,35 @@ class OpenMeteoService
         $index = array_search($forecastHour, $times, true);
 
         return $index === false || ! isset($values[$index]) ? null : (int) $values[$index];
+    }
+
+    private function recentPrecipitation(array $response): array
+    {
+        $timezone = 'Asia/Amman';
+        $providerTime = Carbon::parse($response['current']['time'], $timezone);
+        $end = $providerTime->min(now($timezone))->startOfHour();
+        $times = $response['hourly']['time'] ?? [];
+        $values = $response['hourly']['precipitation'] ?? [];
+        $byHour = [];
+        foreach ($times as $index => $time) {
+            $value = $values[$index] ?? null;
+            if (is_string($time) && is_numeric($value) && (float) $value >= 0) {
+                $byHour[$time] = (float) $value;
+            }
+        }
+        $latest = $end->format('Y-m-d\TH:i');
+        $three = [];
+        for ($offset = 0; $offset < 3; $offset++) {
+            $three[] = $byHour[$end->copy()->subHours($offset)->format('Y-m-d\TH:i')] ?? null;
+        }
+
+        return [
+            'hour_1_mm' => $byHour[$latest] ?? null,
+            'hours_3_mm' => in_array(null, $three, true) ? null : round(array_sum($three), 1),
+            'period_ends_at' => $end->toIso8601String(),
+            'estimated' => true,
+            'grid_latitude' => is_numeric($response['latitude'] ?? null) ? (float) $response['latitude'] : null,
+            'grid_longitude' => is_numeric($response['longitude'] ?? null) ? (float) $response['longitude'] : null,
+        ];
     }
 }
