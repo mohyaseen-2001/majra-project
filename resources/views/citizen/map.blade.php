@@ -19,7 +19,7 @@
             </section>
             <section class="citizen-card"><div class="card-heading"><span class="card-icon blue">↗</span><div><h2>إغلاقات الطرق</h2><p>تحقق من المسار قبل الانطلاق</p></div></div>
                 @forelse($closures as $closure)
-                    <article class="closure-row"><strong>{{ $closure->area_name }}</strong><span>{{ $closure->title }}</span><small>{{ $closure->ends_at ? 'حتى '.$closure->ends_at->format('H:i') : 'مفتوح حتى التحديث' }}</small></article>
+                    <article class="closure-row"><strong>{{ $closure->area_name }}</strong><span>{{ $closure->title }}</span><small>{{ $closure->ends_at ? 'حتى '.$closure->ends_at->format('H:i') : 'مفتوح حتى التحديث' }}</small><x-closure-source :closure="$closure" /></article>
                 @empty
                     <p class="empty-state">لا توجد إغلاقات مسجلة حالياً.</p>
                 @endforelse

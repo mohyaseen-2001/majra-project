@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDataController;
+use App\Http\Controllers\Admin\RoadClosureDraftController;
 use App\Http\Controllers\PublicMapDataController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SafetyAssistantController;
@@ -12,6 +13,7 @@ Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webh
 Route::post('safety-assistant', SafetyAssistantController::class)->middleware('throttle:20,1')->name('safety-assistant');
 
 Route::middleware(['web', 'auth', 'role:admin'])->prefix('admin')->group(function () {
+    Route::post('road-closure-drafts', RoadClosureDraftController::class)->middleware('throttle:8,1')->name('admin.road-closure-drafts');
     Route::get('{resource}', [AdminDataController::class, 'index'])->whereIn('resource', AdminDataController::RESOURCES);
     Route::post('{resource}', [AdminDataController::class, 'store'])->whereIn('resource', AdminDataController::RESOURCES);
     Route::get('{resource}/{record}', [AdminDataController::class, 'show'])->whereIn('resource', AdminDataController::RESOURCES);

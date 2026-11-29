@@ -73,7 +73,15 @@ class AdminPageController extends Controller
             'payments' => 'المدفوعات', 'contacts' => 'رسائل التواصل', 'subscription-plans' => 'باقات الاشتراك',
         ];
         $fields = match ($section) {
-            'road-closures' => [['title', 'العنوان', 'text', true], ['area_name', 'المنطقة', 'text', true], ['status', 'الحالة', 'closure-status', true], ['latitude', 'خط العرض', 'number', true], ['longitude', 'خط الطول', 'number', true], ['diversion', 'التحويلة', 'text', false]],
+            'road-closures' => [
+                ['title', 'العنوان', 'text', true], ['area_name', 'المنطقة', 'text', true],
+                ['status', 'الحالة', 'closure-status', true], ['latitude', 'خط العرض', 'number', true],
+                ['longitude', 'خط الطول', 'number', true], ['description', 'الوصف', 'textarea', false],
+                ['starts_at', 'بداية الإغلاق', 'datetime-local', false], ['ends_at', 'نهاية الإغلاق', 'datetime-local', false],
+                ['diversion', 'التحويلة', 'text', false], ['vehicle_restrictions', 'قيود المركبات', 'text', false],
+                ['source_name', 'الجهة المعلنة', 'text', false], ['source_url', 'رابط الإعلان', 'url', false],
+                ['source_verified_at', 'آخر تحقق من المصدر', 'datetime-local', false],
+            ],
             'alerts' => [['title', 'عنوان التنبيه', 'text', true], ['message', 'الرسالة', 'textarea', true], ['severity', 'الخطورة', 'severity', true], ['area_name', 'المنطقة', 'text', false], ['source', 'المصدر', 'source', true], ['is_active', 'نشط', 'boolean', false]],
             'users' => [['name', 'الاسم', 'text', true], ['email', 'البريد الإلكتروني', 'email', true], ['role', 'الدور', 'role', true], ['company_name', 'اسم الشركة عند اختيار دور شركة', 'company-name', true], ['business_type', 'نشاط الشركة', 'company-business', false], ['password', 'كلمة المرور المؤقتة', 'password', true], ['registration_number', 'رقم التسجيل', 'company-registration', false], ['phone', 'هاتف الشركة', 'company-phone', false], ['website', 'موقع الشركة', 'company-website', false], ['is_suspended', 'موقوف', 'boolean', false]],
             'companies' => [['name', 'اسم الشركة', 'text', true], ['account_name', 'اسم حساب الشركة', 'text', true], ['email', 'بريد حساب الشركة', 'email', true], ['registration_number', 'رقم التسجيل', 'text', false], ['status', 'الحالة', 'company-status', true], ['business_type', 'النشاط', 'text', false], ['password', 'كلمة مرور الحساب المؤقتة', 'password', true], ['phone', 'الهاتف', 'text', false], ['website', 'الموقع الإلكتروني', 'url', false]],

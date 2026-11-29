@@ -296,7 +296,7 @@ class AdminDataController extends Controller
 
     private function normalizeDates(array $validated): array
     {
-        foreach (['starts_at', 'ends_at', 'published_at', 'expires_at'] as $field) {
+        foreach (['starts_at', 'ends_at', 'published_at', 'expires_at', 'source_verified_at'] as $field) {
             if (isset($validated[$field])) {
                 $validated[$field] = Carbon::parse($validated[$field])->setTimezone(config('app.timezone'));
             }
@@ -323,6 +323,10 @@ class AdminDataController extends Controller
                 'status' => [$presence, Rule::in(['active', 'closed', 'demo'])], 'latitude' => [$presence, 'numeric', 'between:29,33.5'],
                 'longitude' => [$presence, 'numeric', 'between:34.8,39.4'], 'diversion' => ['nullable', 'string', 'max:255'],
                 'starts_at' => ['nullable', 'date'], 'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
+                'source_name' => ['nullable', 'string', 'max:160'],
+                'source_url' => ['nullable', 'url:http,https', 'max:2048'],
+                'source_verified_at' => ['nullable', 'date', 'before_or_equal:now'],
+                'vehicle_restrictions' => ['nullable', 'string', 'max:255'],
             ],
             'alerts' => [
                 'title' => [$presence, 'string', 'max:140'], 'message' => [$presence, 'string', 'max:2000'],

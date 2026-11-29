@@ -6,7 +6,7 @@
         <h2 class="company-section-title">إغلاقات الطرق السارية</h2>
         <div class="company-list">
             @forelse($closures as $closure)
-                <article><strong>{{ $closure->title }}</strong><span>{{ $closure->area_name }}</span><time>{{ ($closure->starts_at ?? $closure->created_at)->format('Y-m-d') }}</time></article>
+                <article><strong>{{ $closure->title }}</strong><span>{{ $closure->area_name }}</span><time>{{ ($closure->starts_at ?? $closure->created_at)->format('Y-m-d') }}</time><x-closure-source :closure="$closure" /></article>
             @empty
                 <div class="citizen-card empty-state">لا توجد إغلاقات سارية في مناطقك.</div>
             @endforelse

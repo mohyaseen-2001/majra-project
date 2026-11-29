@@ -27,3 +27,7 @@
 .admin-main, .admin-content, .admin-panel, .admin-dashboard-grid > * { min-width: 0; }
 @media(min-width:1101px) { .admin-dashboard-grid { grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); } }
 .admin-table-scroll { max-width: 100%; overscroll-behavior-inline: contain; }
+.closure-draft { margin: 14px 20px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.closure-draft > summary { cursor: pointer; font-weight: 700; }
+.closure-draft > p, .closure-draft > label { margin: 8px 0; }
+.closure-draft > p:empty { display: none; }

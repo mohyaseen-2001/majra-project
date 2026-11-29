@@ -44,7 +44,7 @@
                     <strong>{{ $closure->title }}</strong>
                     <span>{{ $closure->area_name }}</span>
                     <time>{{ ($closure->starts_at ?? $closure->created_at)->format('Y-m-d') }}</time>
-                    @if($closure->diversion)<span>{{ $closure->diversion }}</span>@endif
+                    <x-closure-source :closure="$closure" />
                 </article>
             @empty
                 <div class="citizen-card empty-state">لا توجد إغلاقات سابقة ضمن الفترة والمناطق المختارة.</div>

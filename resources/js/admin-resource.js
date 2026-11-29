@@ -10,6 +10,38 @@ if (rows && window.majraAdminResource) {
     const form = document.getElementById('resource-form');
     const fieldBox = document.getElementById('resource-fields');
     const toast = document.getElementById('admin-toast');
+    const draft = document.getElementById('closure-draft');
+    let draftVersion = 0;
+    if (draft) {
+        const button = document.getElementById('closure-extract');
+        const feedback = document.getElementById('closure-draft-status');
+        button.addEventListener('click', async () => {
+            const version = draftVersion;
+            button.disabled = true;
+            feedback.textContent = 'جاري استخراج المسودة…';
+            try {
+                const { data } = await axios.post(draft.dataset.endpoint, {
+                    announcement: document.getElementById('closure-announcement').value,
+                    source_url: document.getElementById('closure-announcement-url').value,
+                });
+                if (draftVersion !== version || !modal.open) return;
+                for (const key of ['title', 'area_name', 'description', 'diversion', 'vehicle_restrictions', 'source_name', 'source_url']) {
+                    const input = form.elements.namedItem(key);
+                    if (input && !input.value && data.data[key]) input.value = data.data[key];
+                }
+                const timing = data.data.announced_timing;
+                feedback.textContent = timing
+                    ? 'الموعد كما ورد في الإعلان: ' + timing + ' — أدخل بداية الإغلاق ونهايته بعد المراجعة.'
+                    : 'راجع الحقول قبل الحفظ. لم يُستخرج موعد من الإعلان.';
+            } catch (error) {
+                if (draftVersion === version) feedback.textContent = error.response?.status === 422
+                    ? 'أدخل نص الإعلان ورابطًا صحيحًا يبدأ بـ https أو http.'
+                    : 'تعذّر استخراج المسودة. يمكنك تعبئة الحقول يدويًا.';
+            } finally {
+                if (draftVersion === version) button.disabled = false;
+            }
+        });
+    }
     const state = { page: 1, lastPage: 1, id: null, timer: null };
     const selectValues = {
         role: [['citizen','مواطن'],['company','شركة'],['admin','أدمن']],
@@ -40,6 +72,15 @@ if (rows && window.majraAdminResource) {
     };
     const open = (item = null) => {
         state.id = item?.id ?? null; fieldBox.replaceChildren(); document.getElementById('resource-modal-title').textContent = item ? `تعديل سجل #${item.id}` : 'إضافة سجل';
+        if (draft) {
+            draftVersion++;
+            draft.open = false;
+            draft.hidden = Boolean(item);
+            document.getElementById('closure-extract').disabled = false;
+            document.getElementById('closure-draft-status').textContent = '';
+            document.getElementById('closure-announcement').value = '';
+            document.getElementById('closure-announcement-url').value = '';
+        }
         config.fields.forEach(([key,label,type,required]) => {
             const wrapper = document.createElement('label'); wrapper.className='modal-field'; const caption = document.createElement('span'); caption.textContent=label; wrapper.append(caption);
             let input;
