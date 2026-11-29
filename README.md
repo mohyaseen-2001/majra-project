@@ -52,6 +52,23 @@ Set `APP_URL` in `.env` to the address printed by Laravel. If you start on anoth
 
 For frontend development with hot reload, run `npm run dev` in a second terminal.
 
+### Deliver password reset emails with Gmail
+
+Enable [Google 2-Step Verification](https://support.google.com/accounts/answer/185839) for the sender account and create a [Google App Password](https://support.google.com/accounts/answer/185833). Put these settings in your local `.env` file:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtps
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=465
+MAIL_USERNAME=your-address@gmail.com
+MAIL_PASSWORD="your-app-password"
+MAIL_FROM_ADDRESS=your-address@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Run `php artisan config:clear` after saving the file. Set `APP_URL` to the address recipients should open. A localhost address works on the machine running Majra. Use the public HTTPS address for a deployed site. Request a reset from the sign-in page using a registered test account and verify the message arrives. Password reset email is sent immediately. The scheduler is only needed for company route alerts.
+
 ## Demo accounts
 
 | Role | Email | Password |
