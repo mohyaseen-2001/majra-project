@@ -13,7 +13,7 @@ class PublicMapDataController extends Controller
     {
         $location = $this->coordinates($request);
         $data = $weather->current((float) $location['latitude'], (float) $location['longitude']);
-        unset($data['recent_precipitation']);
+        unset($data['recent_precipitation'], $data['hourly_precipitation_mm']);
         if ($data['available'] ?? false) {
             $data['condition'] = $weather->conditionLabel(isset($data['current']['weather_code']) ? (int) $data['current']['weather_code'] : null);
         }
@@ -29,12 +29,14 @@ class PublicMapDataController extends Controller
         $location = $this->coordinates($request);
         $data = $weather->current((float) $location['latitude'], (float) $location['longitude']);
         $rainfall = $data['recent_precipitation'] ?? null;
+        $forecast = $weather->upcomingPrecipitation($data);
 
         return response()->json([
             'source' => $data['source'],
             'stale' => $data['stale'],
             'recent_precipitation' => $rainfall,
-        ], $rainfall === null ? 503 : 200);
+            'upcoming_precipitation' => $forecast,
+        ], $rainfall === null && $forecast === null ? 503 : 200);
     }
 
     private function coordinates(Request $request): array

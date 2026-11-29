@@ -26,7 +26,8 @@ class WeatherLookupTest extends TestCase
         ])]);
 
         $coordinates = '?latitude=31.9&longitude=35.9';
-        $this->getJson('/api/weather'.$coordinates)->assertOk()->assertJsonMissingPath('recent_precipitation');
+        $this->getJson('/api/weather'.$coordinates)->assertOk()
+            ->assertJsonMissingPath('recent_precipitation')->assertJsonMissingPath('hourly_precipitation_mm');
         $this->getJson('/api/rainfall'.$coordinates)->assertUnauthorized();
         $this->actingAs(User::factory()->citizen()->create())
             ->getJson('/api/rainfall'.$coordinates)->assertForbidden();
@@ -39,7 +40,8 @@ class WeatherLookupTest extends TestCase
             ->assertJsonPath('recent_precipitation.hour_1_mm', 3.3)
             ->assertJsonPath('recent_precipitation.hours_3_mm', 6.6)
             ->assertJsonPath('recent_precipitation.estimated', true)
-            ->assertJsonPath('recent_precipitation.period_ends_at', '2026-11-29T00:00:00+03:00');
+            ->assertJsonPath('recent_precipitation.period_ends_at', '2026-11-29T00:00:00+03:00')
+            ->assertJsonPath('upcoming_precipitation', null);
 
         $company = Company::factory()->for(User::factory()->create(['role' => 'company']))->create();
         $this->actingAs($company->user)->getJson('/api/rainfall'.$coordinates)->assertForbidden();
@@ -47,6 +49,32 @@ class WeatherLookupTest extends TestCase
         $company->subscriptions()->create(['subscription_plan_id' => $plan->id, 'status' => 'active', 'ends_at' => now()->addMonth()]);
         $this->get('/company/routes')->assertOk()->assertSee('data-rainfall-endpoint', false);
         $this->getJson('/api/rainfall'.$coordinates)->assertOk()->assertJsonPath('recent_precipitation.hours_3_mm', 6.6);
+    }
+
+    public function test_forecast_uses_three_full_future_hours_and_moves_forward_on_cached_data(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-29 22:35', 'Asia/Amman'));
+        $this->actingAs(User::factory()->admin()->create());
+        Http::fake(['https://api.open-meteo.com/*' => Http::sequence()
+            ->push([
+                'current' => ['time' => '2026-11-29T22:30'],
+                'hourly' => [
+                    'time' => ['2026-11-29T22:00', '2026-11-29T23:00', '2026-11-30T00:00', '2026-11-30T01:00', '2026-11-30T02:00', '2026-11-30T03:00'],
+                    'precipitation' => [1, 30, 1.1, 2.2, 3.3, 4.4],
+                ],
+            ])->push([], 503)]);
+        $endpoint = '/api/rainfall?latitude=31.9&longitude=35.9';
+
+        $this->getJson($endpoint)->assertOk()
+            ->assertJsonPath('upcoming_precipitation.period_starts_at', '2026-11-29T23:00:00+03:00')
+            ->assertJsonPath('upcoming_precipitation.period_ends_at', '2026-11-30T02:00:00+03:00')
+            ->assertJsonPath('upcoming_precipitation.hours_3_mm', 6.6);
+
+        $this->travel(27)->minutes();
+        $this->getJson($endpoint)->assertOk()->assertJsonPath('stale', true)
+            ->assertJsonPath('upcoming_precipitation.period_starts_at', '2026-11-30T00:00:00+03:00')
+            ->assertJsonPath('upcoming_precipitation.hours_3_mm', 9.9);
+        Http::assertSent(fn ($request) => (int) $request['forecast_days'] === 2);
     }
 
     public function test_weather_matches_the_current_hour_and_preserves_last_update_on_outage(): void
