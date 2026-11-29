@@ -5,6 +5,7 @@ use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\Citizen\ReportController;
 use App\Http\Controllers\Admin\AdminPageController;
 use App\Http\Controllers\Company\CompanyPortalController;
+use App\Http\Controllers\Company\CompanyRoutesController;
 use App\Http\Controllers\Company\CheckoutController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,10 @@ Route::middleware(['auth', 'role:company'])->prefix('company')->name('company.')
     Route::delete('/areas/{area}', [CompanyPortalController::class, 'destroyArea'])->name('areas.destroy');
     Route::get('/reports', [CompanyPortalController::class, 'reports'])->name('reports');
     Route::get('/operations', [CompanyPortalController::class, 'operations'])->name('operations');
+    Route::get('/routes', [CompanyRoutesController::class, 'index'])->name('routes');
+    Route::post('/routes', [CompanyRoutesController::class, 'store'])->name('routes.store');
+    Route::patch('/routes/{companyRoute}/notifications', [CompanyRoutesController::class, 'notifications'])->name('routes.notifications');
+    Route::delete('/routes/{companyRoute}', [CompanyRoutesController::class, 'destroy'])->name('routes.destroy');
     Route::get('/subscription', [CompanyPortalController::class, 'subscription'])->name('subscription');
     Route::post('/checkout', [CheckoutController::class, 'start'])->name('checkout');
 });

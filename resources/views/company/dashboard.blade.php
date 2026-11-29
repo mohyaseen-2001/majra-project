@@ -7,6 +7,7 @@
             <p class="company-notice">نهاية الاشتراك <time datetime="{{ $activeSubscription->ends_at->toIso8601String() }}">{{ $activeSubscription->ends_at->timezone('Asia/Amman')->format('Y-m-d H:i') }}</time></p>
         @endif
         @if($monitoring)
+        <p><a class="button button-small" href="{{ route('company.routes') }}">متابعة المسارات</a></p>
         <section class="ops-panel">
             <h2>تنبيهات مناطق المتابعة</h2>
             <div class="company-list">

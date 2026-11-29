@@ -15,6 +15,7 @@ class Company extends Model
 
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
     public function areas(): HasMany { return $this->hasMany(CompanyArea::class); }
+    public function routes(): HasMany { return $this->hasMany(CompanyRoute::class); }
     public function subscriptions(): HasMany { return $this->hasMany(Subscription::class); }
     public function payments(): HasMany { return $this->hasMany(Payment::class); }
 }

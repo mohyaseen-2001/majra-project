@@ -61,6 +61,10 @@ const mixedLabels = {
     'بلاغاً موثّقاً': 'verified reports', 'نقطة موثوقية': 'reliability points',
     'نتيجة ·': 'results ·', 'احتمال هطول': 'Rain probability', 'رطوبة': 'Humidity',
     'آخر تحديث': 'Last updated', 'أهلاً،': 'Welcome,', 'الحالة:': 'Status:',
+    'عدد نقاط المسار:': 'Route points:', 'آخر ساعة مكتملة:': 'Last complete hour:',
+    'آخر ٣ ساعات:': 'Last 3 hours:', 'نهاية الفترة:': 'Period ends:',
+    'آخر بيانات محفوظة': 'Last saved data', 'التحويلة:': 'Diversion:', 'القيود:': 'Restrictions:',
+    'الجهة المعلنة:': 'Issued by:', 'آخر تحقق:': 'Last checked:',
 };
 const mixedPattern = new RegExp(Object.keys(mixedLabels).join('|'), 'g');
 function englishText(text) {
