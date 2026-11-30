@@ -233,11 +233,12 @@ class CompanyPortalController extends Controller
     public function subscription(Request $request): View
     {
         $company = $this->company($request);
+        $activeSubscription = $this->activeSubscription($company);
 
         return view('company.subscription', [
             'plans' => SubscriptionPlan::query()->where('is_active', true)->orderBy('price')->get(),
-            'subscription' => $this->activeSubscription($company) ?? $company->subscriptions()->with('plan')->latest('id')->first(),
-            'hasActivePaidSubscription' => $company->subscriptions()->current()->paidPlan()->exists(),
+            'subscription' => $activeSubscription ?? $company->subscriptions()->with('plan')->latest('id')->first(),
+            'activeSubscription' => $activeSubscription,
             'payments' => $company->payments()->latest()->limit(10)->get(),
             'stripeReady' => StripeCheckoutService::configured(),
         ]);

@@ -6,8 +6,31 @@
             @if($subscription->starts_at)<p>بداية الاشتراك <time datetime="{{ $subscription->starts_at->toIso8601String() }}">{{ $subscription->starts_at->timezone('Asia/Amman')->format('Y-m-d H:i') }}</time></p>@endif
             @if($subscription->ends_at)<p>نهاية الاشتراك <time datetime="{{ $subscription->ends_at->toIso8601String() }}">{{ $subscription->ends_at->timezone('Asia/Amman')->format('Y-m-d H:i') }}</time></p>@endif
         </section>@endif
-        @if($hasActivePaidSubscription)<p class="company-notice">يمكنك اختيار باقة جديدة بعد انتهاء اشتراكك الحالي.</p>@endif
-        <div class="plan-grid">@foreach($plans as $plan)<article class="citizen-card plan-card"><span class="eyebrow">{{ (float)$plan->price === 0.0 ? 'مجاني' : ($stripeReady ? 'دفع تجريبي' : 'الدفع غير متاح حاليًا') }}</span><h2>{{ $plan->name }}</h2><div class="plan-price">{{ number_format((float)$plan->price, 2) }} <small>{{ $plan->currency }} / {{ $plan->interval === 'year' ? 'سنة' : 'شهر' }}</small></div><ul>@foreach(($plan->features ?? []) as $feature)<li>{{ $feature }}</li>@endforeach</ul>@include('company.plan-details')@if((float)$plan->price > 0)<form method="POST" action="{{ route('company.checkout') }}">@csrf<input type="hidden" name="plan_id" value="{{ $plan->id }}"><button class="button button-small" @disabled(!$stripeReady || $hasActivePaidSubscription)>{{ $stripeReady ? 'المتابعة للدفع التجريبي' : 'الدفع غير متاح حاليًا' }}</button></form>@else<span class="source-tag">المزايا العامة متاحة</span>@endif</article>@endforeach</div>
+        @if($activeSubscription)<p class="company-notice">يمكنك اختيار باقة جديدة بعد انتهاء اشتراكك الحالي.</p>@endif
+        <div class="plan-grid">
+            @foreach($plans as $plan)
+                <article class="citizen-card plan-card">
+                    <span class="eyebrow">{{ (float) $plan->price === 0.0 ? 'مجاني' : ($stripeReady ? 'دفع تجريبي' : 'الدفع غير متاح حاليًا') }}</span>
+                    <h2>{{ $plan->name }}</h2>
+                    <div class="plan-price">{{ number_format((float) $plan->price, 2) }} <small>{{ $plan->currency }} / {{ $plan->interval === 'year' ? 'سنة' : 'شهر' }}</small></div>
+                    <ul>@foreach(($plan->features ?? []) as $feature)<li>{{ $feature }}</li>@endforeach</ul>
+                    @include('company.plan-details')
+                    @if($activeSubscription && $activeSubscription->subscription_plan_id === $plan->id)
+                        <span class="source-tag">باقتك الحالية</span>
+                    @elseif((float) $plan->price === 0.0)
+                        <span class="source-tag">المزايا العامة متاحة</span>
+                    @elseif($activeSubscription)
+                        <span class="source-tag">متاحة بعد انتهاء اشتراكك</span>
+                    @else
+                        <form method="POST" action="{{ route('company.checkout') }}">
+                            @csrf
+                            <input type="hidden" name="plan_id" value="{{ $plan->id }}">
+                            <button class="button button-small" @disabled(!$stripeReady)>{{ $stripeReady ? 'المتابعة للدفع التجريبي' : 'الدفع غير متاح حاليًا' }}</button>
+                        </form>
+                    @endif
+                </article>
+            @endforeach
+        </div>
         <h2 class="company-section-title">سجل الدفعات</h2><div class="company-list">@forelse($payments as $payment)<article><strong>{{ number_format((float)$payment->amount, 2) }} {{ $payment->currency }}</strong><span>{{ $payment->status === 'paid' ? 'مدفوع' : ($payment->status === 'failed' ? 'فشل' : 'بانتظار الدفع') }}</span><time>{{ $payment->created_at->format('Y-m-d H:i') }}</time></article>@empty<div class="citizen-card empty-state">لا توجد دفعات بعد.</div>@endforelse</div>
     </section>
 </x-app-layout>

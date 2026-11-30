@@ -68,6 +68,7 @@ class StripeActivationTest extends TestCase
         $company->user->update(['role' => 'company']);
         $plan = SubscriptionPlan::create(['slug' => 'paid', 'name' => 'Paid', 'currency' => 'USD', 'price' => 19]);
         $other = SubscriptionPlan::create(['slug' => 'other', 'name' => 'Other', 'currency' => 'USD', 'price' => 39]);
+        $free = SubscriptionPlan::create(['slug' => 'free', 'name' => 'Free', 'currency' => 'USD', 'price' => 0]);
         $url = 'https://checkout.stripe.com/demo-session';
         $session = ['id' => 'cs_test_demo', 'url' => $url, 'status' => 'open'];
 
@@ -80,6 +81,8 @@ class StripeActivationTest extends TestCase
         $this->post(route('company.checkout'), ['plan_id' => $plan->id])->assertRedirect($url);
         $this->post(route('company.checkout'), ['plan_id' => $other->id])
             ->assertRedirect(route('company.subscription'))->assertSessionHas('error');
+        $this->post(route('company.checkout'), ['plan_id' => $free->id])
+            ->assertRedirect(route('company.subscription'))->assertSessionHas('error');
 
         Http::assertSent(function (Request $request): bool {
             parse_str($request->body(), $body);
@@ -88,6 +91,7 @@ class StripeActivationTest extends TestCase
                 && ($body['mode'] ?? null) === 'payment' && ($body['allowed_payment_method_types'][0] ?? null) === 'card';
         });
         $this->assertDatabaseCount('payments', 1);
+        $this->assertDatabaseCount('subscriptions', 1);
         $this->assertDatabaseHas('payments', ['checkout_session_id' => 'cs_test_demo', 'amount' => 19, 'status' => 'pending']);
     }
 
@@ -130,6 +134,7 @@ class StripeActivationTest extends TestCase
         $company = Company::factory()->create();
         $company->user->update(['role' => 'company']);
         $plan = SubscriptionPlan::create(['slug' => 'paid', 'name' => 'Paid', 'currency' => 'USD', 'price' => 19]);
+        $other = SubscriptionPlan::create(['slug' => 'other', 'name' => 'Other', 'currency' => 'USD', 'price' => 39]);
         $subscription = $company->subscriptions()->create([
             'subscription_plan_id' => $plan->id, 'status' => 'active',
             'starts_at' => now(), 'ends_at' => now()->addMonthNoOverflow(),
@@ -138,8 +143,68 @@ class StripeActivationTest extends TestCase
 
         $this->actingAs($company->user)->post(route('company.checkout'), ['plan_id' => $plan->id])
             ->assertRedirect(route('company.subscription'))->assertSessionHas('info');
+        $this->post(route('company.checkout'), ['plan_id' => $other->id])
+            ->assertRedirect(route('company.subscription'))->assertSessionHas('info');
         $this->get(route('company.subscription'))->assertOk()
-            ->assertSee($subscription->ends_at->timezone('Asia/Amman')->format('Y-m-d H:i'));
+            ->assertSee($subscription->ends_at->timezone('Asia/Amman')->format('Y-m-d H:i'))
+            ->assertSee('باقتك الحالية')->assertSee('متاحة بعد انتهاء اشتراكك')
+            ->assertDontSee('action="'.route('company.checkout').'"', false);
         Http::assertNothingSent();
+    }
+
+    public function test_an_explicit_free_subscription_blocks_checkout_until_it_ends(): void
+    {
+        config(['services.stripe.secret' => 'sk_test_demo', 'services.stripe.webhook_secret' => 'whsec_demo']);
+        $company = Company::factory()->create();
+        $company->user->update(['role' => 'company']);
+        $free = SubscriptionPlan::create(['slug' => 'free', 'name' => 'Free', 'currency' => 'USD', 'price' => 0]);
+        $paid = SubscriptionPlan::create(['slug' => 'paid', 'name' => 'Paid', 'currency' => 'USD', 'price' => 19]);
+        $stripeUrl = 'https://checkout.stripe.com/demo-session';
+        Http::fake(['https://api.stripe.com/v1/checkout/sessions' => Http::response(['id' => 'cs_test_demo', 'url' => $stripeUrl])]);
+
+        $this->actingAs($company->user)->post(route('company.checkout'), ['plan_id' => $free->id])
+            ->assertRedirect(route('company.subscription'))->assertSessionHas('success');
+        $subscription = $company->subscriptions()->sole();
+        $this->assertEquals($subscription->starts_at->copy()->addMonthNoOverflow(), $subscription->ends_at);
+
+        $this->post(route('company.checkout'), ['plan_id' => $paid->id])
+            ->assertRedirect(route('company.subscription'))->assertSessionHas('info');
+        Http::assertNothingSent();
+
+        $this->travelTo($subscription->ends_at);
+        $this->get(route('company.subscription'))->assertOk()
+            ->assertSee('action="'.route('company.checkout').'"', false);
+        $this->post(route('company.checkout'), ['plan_id' => $paid->id])->assertRedirect($stripeUrl);
+        Http::assertSentCount(1);
+    }
+
+    public function test_checkout_recovers_a_paid_pending_session_before_allowing_another_plan(): void
+    {
+        config(['services.stripe.secret' => 'sk_test_demo', 'services.stripe.webhook_secret' => 'whsec_demo']);
+        $company = Company::factory()->create();
+        $company->user->update(['role' => 'company']);
+        $plan = SubscriptionPlan::create(['slug' => 'paid', 'name' => 'Paid', 'currency' => 'USD', 'price' => 39]);
+        $other = SubscriptionPlan::create(['slug' => 'other', 'name' => 'Other', 'currency' => 'USD', 'price' => 49]);
+        $subscription = $company->subscriptions()->create(['subscription_plan_id' => $plan->id, 'status' => 'pending']);
+        $payment = $company->payments()->create([
+            'subscription_id' => $subscription->id, 'amount' => 39, 'currency' => 'USD',
+            'provider' => 'stripe', 'status' => 'pending', 'checkout_session_id' => 'cs_test_previous',
+        ]);
+        $payment->forceFill(['created_at' => now()->subDays(2)])->save();
+
+        Http::preventStrayRequests();
+        Http::fake(['https://api.stripe.com/v1/checkout/sessions/cs_test_previous*' => Http::response([
+            'id' => $payment->checkout_session_id, 'mode' => 'payment', 'livemode' => false,
+            'status' => 'complete', 'payment_status' => 'paid', 'currency' => 'usd', 'amount_total' => 3900,
+            'metadata' => ['company_id' => (string) $company->id, 'subscription_id' => (string) $subscription->id],
+            'payment_intent' => ['id' => 'pi_demo', 'status' => 'succeeded', 'latest_charge' => ['created' => now()->subDays(2)->timestamp]],
+        ])]);
+
+        $this->actingAs($company->user)->post(route('company.checkout'), ['plan_id' => $other->id])
+            ->assertRedirect(route('company.subscription'))->assertSessionHas('info');
+        $this->assertSame('paid', $payment->refresh()->status);
+        $this->assertSame('active', $subscription->refresh()->status);
+        $this->assertDatabaseCount('payments', 1);
+        Http::assertSentCount(2);
     }
 }

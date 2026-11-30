@@ -36,15 +36,27 @@ class CheckoutController extends Controller
         $company = $request->user()->company()->firstOrCreate([], ['name' => $request->user()->name, 'status' => 'active']);
         try {
             return Cache::lock('company-checkout:'.$company->id, 45)->block(2, function () use ($checkout, $company, $plan) {
-                if ($company->subscriptions()->current()->paidPlan()->exists()) {
+                if ($company->subscriptions()->current()->exists()) {
                     return redirect()->route('company.subscription')->with('info', 'يمكنك اختيار باقة جديدة بعد انتهاء اشتراكك الحالي.');
                 }
 
+                $pendingUrl = $checkout->pendingCheckoutUrl($company, $plan);
+                // A Stripe confirmation may have activated the subscription during the lookup.
+                if ($company->subscriptions()->current()->exists()) {
+                    return redirect()->route('company.subscription')->with('info', 'يمكنك اختيار باقة جديدة بعد انتهاء اشتراكك الحالي.');
+                }
+                if ($pendingUrl) {
+                    return redirect()->away($pendingUrl);
+                }
+
                 if ((float) $plan->price <= 0) {
-                    $company->subscriptions()->updateOrCreate(
-                        ['subscription_plan_id' => $plan->id, 'status' => 'active'],
-                        ['starts_at' => now(), 'ends_at' => null],
-                    );
+                    $start = now();
+                    $company->subscriptions()->create([
+                        'subscription_plan_id' => $plan->id,
+                        'status' => 'active',
+                        'starts_at' => $start,
+                        'ends_at' => $plan->interval === 'year' ? $start->copy()->addYearNoOverflow() : $start->copy()->addMonthNoOverflow(),
+                    ]);
 
                     return redirect()->route('company.subscription')->with('success', 'تم تفعيل الباقة المجانية.');
                 }

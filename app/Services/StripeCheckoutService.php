@@ -21,30 +21,41 @@ class StripeCheckoutService
             && str_starts_with((string) config('services.stripe.webhook_secret'), 'whsec_');
     }
 
+    public function pendingCheckoutUrl(Company $company, SubscriptionPlan $plan): ?string
+    {
+        $existing = $company->payments()->where('provider', 'stripe')->where('status', 'pending')
+            ->whereNotNull('checkout_session_id')->with('subscription')->latest('id')->first();
+        if (! $existing) {
+            return null;
+        }
+
+        try {
+            $session = Http::withBasicAuth((string) config('services.stripe.secret'), '')->connectTimeout(4)->timeout(10)
+                ->get('https://api.stripe.com/v1/checkout/sessions/'.rawurlencode($existing->checkout_session_id))
+                ->throw()->json();
+        } catch (ConnectionException|RequestException $exception) {
+            throw new RuntimeException('تعذّر التحقق من جلسة الدفع السابقة. حاول بعد قليل.', previous: $exception);
+        }
+
+        if ($session['status'] === 'open' && (int) $existing->subscription?->subscription_plan_id === $plan->id) {
+            return $session['url'];
+        }
+        if ($session['status'] === 'complete' && ($session['payment_status'] ?? null) === 'paid'
+            && $this->confirmReturnedPayment($existing)) {
+            return null;
+        }
+        if ($session['status'] !== 'expired') {
+            throw new RuntimeException('أكمل جلسة الدفع السابقة أو انتظر انتهاءها قبل اختيار باقة أخرى.');
+        }
+
+        return null;
+    }
+
     public function start(Company $company, SubscriptionPlan $plan): string
     {
         $secret = (string) config('services.stripe.secret');
         if (! self::configured()) {
             throw new RuntimeException('Stripe Test Mode is not configured.');
-        }
-
-        $existing = $company->payments()->where('status', 'pending')->whereNotNull('checkout_session_id')
-            ->where('created_at', '>=', now()->subDay())->with('subscription')->latest('id')->first();
-        if ($existing) {
-            try {
-                $session = Http::withBasicAuth($secret, '')->connectTimeout(4)->timeout(10)
-                    ->get('https://api.stripe.com/v1/checkout/sessions/'.rawurlencode($existing->checkout_session_id))
-                    ->throw()->json();
-            } catch (ConnectionException|RequestException $exception) {
-                throw new RuntimeException('تعذّر التحقق من جلسة الدفع السابقة. حاول بعد قليل.', previous: $exception);
-            }
-
-            if ($session['status'] === 'open' && (int) $existing->subscription?->subscription_plan_id === $plan->id) {
-                return $session['url'];
-            }
-            if ($session['status'] !== 'expired') {
-                throw new RuntimeException('أكمل جلسة الدفع السابقة أو انتظر انتهاءها قبل اختيار باقة أخرى.');
-            }
         }
 
         $subscription = $company->subscriptions()->create(['subscription_plan_id' => $plan->id, 'status' => 'pending']);
