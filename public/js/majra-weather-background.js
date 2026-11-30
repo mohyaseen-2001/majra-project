@@ -39,6 +39,7 @@
     const front = addFlag(brand || document.querySelector('main') || document.body,
         brand ? 'weather-flag-badge' : 'weather-flag-badge weather-flag-standalone',
         brand?.querySelector('.jordan-flag'));
+    const header = brand?.closest('.admin-topbar, .site-header, .ops-nav');
     const background = addFlag(scene, 'weather-flag');
     const flags = [front, background];
     const ctx = storm.getContext('2d');
@@ -219,13 +220,27 @@
         }
     }
 
+    function placeHeaderFlag() {
+        if (!header) return;
+        const position = root.dir === 'ltr' ? header : brand;
+        if (front.mount.parentElement === position) return;
+
+        if (position === header) header.append(front.mount);
+        else brand.prepend(front.mount);
+
+        Object.assign(front, sizeCanvas(front.cloth, front.ctx));
+        drawFlag(front, !motionAllowed());
+    }
+
     flagImage.addEventListener('load', () => {
         flagInk?.drawImage(flagImage, 0, 0, flagTexture.width, flagTexture.height);
         resize();
     }, { once: true });
     flagImage.src = flagUrl;
+    placeHeaderFlag();
     resize();
     syncMotion();
+    new MutationObserver(placeHeaderFlag).observe(root, { attributes: true, attributeFilter: ['dir'] });
     new MutationObserver(syncMotion).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-weather-motion'] });
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', syncMotion);

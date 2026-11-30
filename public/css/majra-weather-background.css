@@ -72,7 +72,7 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
     align-items: center;
     vertical-align: middle;
 }
-.weather-flag-standalone { display: flex; width: 4.4rem; margin-block-end: .55rem; }
+.weather-flag-standalone { display: flex; width: 4.4rem; margin-block-end: .55rem; margin-left: auto; }
 .weather-flag-badge > img, .weather-flag > img {
     display: block;
     width: 100%;
@@ -88,6 +88,7 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
 .weather-flag-rendered > img { visibility: hidden; }
 .weather-flag-badge > canvas { filter: drop-shadow(0 1px 1px #091b3284); }
 .auth-brand > .weather-flag-badge { margin-inline-end: .55rem; }
+[dir="ltr"] .auth-brand > .weather-flag-badge { order: 1; margin-inline: .55rem 0; }
 .admin-topbar .weather-flag-badge { width: 2.8rem; }
 
 .atlas-home .weather-flag {
@@ -115,6 +116,7 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
     .weather-scene { --flag-right: 1rem; }
     .weather-flag, .atlas-home .weather-flag, .admin-body .weather-flag { inset-block-start: 14svh; width: min(83vw, 27rem); }
     .weather-flag-badge { width: 2.8rem; }
+    [dir="ltr"] .site-header > .weather-flag-badge { margin-left: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
