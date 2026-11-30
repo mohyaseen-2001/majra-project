@@ -3,8 +3,6 @@
     --scene-base: #07121f;
     --scene-cloud: rgba(36, 110, 143, .36);
     --scene-mist: rgba(79, 96, 172, .24);
-    --scene-rain: rgba(154, 215, 241, .24);
-    --scene-bolt: #b5cdf9;
     --scene-water: rgba(73, 197, 219, .22);
     --theme-ink: #eaf5fb;
     --theme-muted: #a7becc;
@@ -18,8 +16,6 @@
     --scene-base: #edf4f8;
     --scene-cloud: rgba(76, 145, 185, .24);
     --scene-mist: rgba(120, 128, 200, .18);
-    --scene-rain: rgba(39, 110, 151, .24);
-    --scene-bolt: #5b78ac;
     --scene-water: rgba(26, 125, 155, .19);
     --theme-ink: #172e41;
     --theme-muted: #425d70;

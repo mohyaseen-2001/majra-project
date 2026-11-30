@@ -7,9 +7,7 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
 }
 
 .weather-scene {
-    --flag-opacity: .21;
-    --rain-opacity: .42;
-    --bolt-opacity: .16;
+    --flag-opacity: .28;
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -19,20 +17,16 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
 }
 
 :root[data-theme="light"] .weather-scene {
-    --flag-opacity: .19;
-    --rain-opacity: .41;
-    --bolt-opacity: .17;
+    --flag-opacity: .25;
     background: var(--scene-base, #f4efe5);
 }
 
 .atlas-home .weather-scene {
-    --flag-opacity: .35;
-    --rain-opacity: .52;
-    --bolt-opacity: .24;
+    --flag-opacity: .39;
 }
 
 :root[data-theme="light"] .atlas-home .weather-scene {
-    --flag-opacity: .27;
+    --flag-opacity: .33;
 }
 
 .weather-scene > * {
@@ -56,37 +50,44 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
     opacity: .36;
 }
 
-.weather-rain {
-    inset: -128px;
-    background-image:
-        radial-gradient(ellipse 1px 13px at 19px 20px, var(--scene-rain, #9ad7f174) 25%, transparent 100%),
-        radial-gradient(ellipse 1px 8px at 67px 82px, var(--scene-rain, #9ad7f174) 20%, transparent 100%);
-    background-size: 96px 112px;
-    mask-image: linear-gradient(#000 10%, #000a 65%, transparent 94%);
-    opacity: var(--rain-opacity);
-    animation: majra-rain-drift 3.8s linear infinite;
-}
-
-.weather-lightning {
-    inset: -7vh auto auto 10vw;
-    width: clamp(125px, 26vw, 390px);
-    height: clamp(175px, 55vh, 500px);
-    background: linear-gradient(145deg, transparent 6%, var(--scene-bolt, #b5cdf9) 42%, transparent 94%);
-    clip-path: polygon(65% 0, 70% 0, 45% 35%, 61% 32%, 37% 65%, 45% 61%, 23% 100%, 36% 66%, 31% 68%, 53% 39%, 38% 42%);
-    opacity: .07;
-    animation: majra-lightning-glow 19s ease-in-out infinite;
-}
+.weather-storm { inset: 0; width: 100%; height: 100%; z-index: 1; }
 
 .weather-flag {
     inset: 10vh auto auto 10vw;
     width: clamp(16rem, 46vw, 47rem);
-    height: auto;
-    aspect-ratio: 2;
+    aspect-ratio: 1.65;
     opacity: var(--flag-opacity);
-    transform: rotate(-9deg);
-    mask-image: radial-gradient(ellipse at 45% 43%, #000 33%, #000b 60%, transparent 97%);
-    animation: majra-flag-drift 15s ease-in-out infinite alternate;
+    transform: rotate(-7deg);
+    mask-image: radial-gradient(ellipse at 42% 45%, #000 46%, #000c 70%, transparent 99%);
+    z-index: 2;
 }
+
+.weather-flag-badge {
+    position: relative;
+    display: inline-flex;
+    width: 3.25rem;
+    aspect-ratio: 1.62;
+    flex: none;
+    align-items: center;
+    vertical-align: middle;
+}
+.weather-flag-standalone { display: flex; width: 4.4rem; margin-block-end: .55rem; }
+.weather-flag-badge > img, .weather-flag > img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.weather-flag-badge > canvas, .weather-flag > canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.weather-flag-rendered > img { visibility: hidden; }
+.weather-flag-badge > canvas { filter: drop-shadow(0 1px 1px #091b3284); }
+.auth-brand > .weather-flag-badge { margin-inline-end: .55rem; }
+.admin-topbar .weather-flag-badge { width: 2.8rem; }
 
 .atlas-home .weather-flag {
     inset: 13vh 2vw auto auto;
@@ -102,26 +103,11 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
     to { transform: translate3d(4%, 2%, 0); }
 }
 
-@keyframes majra-rain-drift {
-    from { transform: rotate(13deg) translateY(0); }
-    to { transform: rotate(13deg) translateY(112px); }
-}
-
-@keyframes majra-lightning-glow {
-    0%, 12%, 30%, 74%, 100% { opacity: .07; }
-    19%, 23% { opacity: var(--bolt-opacity); }
-}
-
-@keyframes majra-flag-drift {
-    from { transform: translateY(0) rotate(-9deg); }
-    to { transform: translateY(-8px) rotate(-8deg); }
-}
-
 :root[data-weather-motion="paused"] .weather-scene > * { animation: none; }
 
 @media (max-width: 650px) {
     .weather-flag, .atlas-home .weather-flag, .admin-body .weather-flag { inset: 14vh auto auto 4vw; width: min(83vw, 27rem); }
-    .weather-lightning { left: 3vw; }
+    .weather-flag-badge { width: 2.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
