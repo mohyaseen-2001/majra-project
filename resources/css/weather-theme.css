@@ -41,109 +41,12 @@
     --orange: #963522;
 }
 
-body:has(> .weather-scene) {
-    isolation: isolate;
-    background: var(--scene-base);
-    color: var(--theme-ink);
-}
-
-body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
-    background: transparent;
-}
-
 .preferences-nav ~ .auth-shell {
     min-height: calc(100svh - 52px);
 }
 
-.weather-scene {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-    background: var(--scene-base);
-}
-
-.weather-scene span {
-    position: absolute;
-    display: block;
-    pointer-events: none;
-}
-
-.weather-sky {
-    inset: -16%;
-    background:
-        radial-gradient(ellipse at 74% 8%, var(--scene-cloud), transparent 51%),
-        radial-gradient(ellipse at 18% 24%, var(--scene-mist), transparent 42%),
-        radial-gradient(ellipse at 60% 98%, var(--scene-water), transparent 60%);
-    animation: cloud-drift 28s ease-in-out infinite alternate;
-}
-
-.weather-rain {
-    inset: -128px;
-    background-image:
-        radial-gradient(ellipse 1px 13px at 19px 20px, var(--scene-rain) 20%, transparent 100%),
-        radial-gradient(ellipse 1px 8px at 67px 82px, var(--scene-rain) 20%, transparent 100%);
-    background-size: 96px 112px;
-    mask-image: linear-gradient(to bottom, #000, #0009 62%, transparent 95%);
-    animation: rain-drift 3.4s linear infinite;
-    opacity: .7;
-}
-
-.weather-lightning {
-    top: -4vh;
-    left: 12vw;
-    width: clamp(140px, 24vw, 330px);
-    height: clamp(220px, 45vh, 440px);
-    background: linear-gradient(145deg, transparent 5%, var(--scene-bolt) 28%, transparent 92%);
-    clip-path: polygon(53% 0, 56% 0, 40% 29%, 60% 26%, 39% 57%, 43% 56%, 24% 95%, 39% 60%, 34% 61%, 55% 30%, 35% 33%);
-    opacity: .18;
-    animation: lightning-glow 14s ease-in-out infinite;
-}
-
-.weather-water {
-    inset: auto -12% -12vh;
-    height: 43vh;
-    background:
-        repeating-radial-gradient(ellipse at 70% 128%, transparent 0 18px, var(--scene-water) 19px, transparent 21px 46px),
-        repeating-radial-gradient(ellipse at 18% 140%, transparent 0 28px, var(--scene-water) 29px, transparent 31px 64px);
-    mask-image: linear-gradient(transparent, #000 72%);
-    opacity: .5;
-    animation: water-drift 14s ease-in-out infinite alternate;
-}
-
-@keyframes cloud-drift {
-    from { transform: translate3d(-3%, -2%, 0) scale(1); }
-    to { transform: translate3d(5%, 4%, 0) scale(1.09); }
-}
-
-@keyframes rain-drift {
-    from { transform: rotate(13deg) translateY(0); }
-    to { transform: rotate(13deg) translateY(112px); }
-}
-
-@keyframes lightning-glow {
-    0%, 100% { opacity: .13; }
-    45%, 65% { opacity: .31; }
-}
-
-@keyframes water-drift {
-    from { transform: translate3d(-3%, 0, 0); }
-    to { transform: translate3d(4%, -5%, 0); }
-}
-
-:root[data-weather-motion="paused"] .weather-scene span {
-    animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .weather-scene span { animation: none; }
     .majra-preferences .weather-motion-toggle { display: none; }
-}
-
-@media (max-width: 600px) {
-    .weather-lightning { left: 0; }
-    .weather-water { height: 36vh; }
 }
 
 .majra-preferences :is(.theme-toggle, .weather-motion-toggle) {

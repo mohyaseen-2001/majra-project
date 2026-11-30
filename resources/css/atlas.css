@@ -44,12 +44,6 @@
 
 .jordan-flag { display: inline-block; width: 2.25rem; height: auto; flex: none; vertical-align: middle; border-radius: 2px; box-shadow: 0 0 0 1px #fff4; }
 .atlas-identity { display: inline-flex; gap: .65rem; align-items: center; color: var(--theme-accent); }
-.weather-scene { background: var(--scene-base); }
-.weather-scene .weather-sky, .weather-scene .weather-rain, .weather-scene .weather-lightning { display: none; }
-.weather-scene .weather-water { animation: none; opacity: .23; }
-.atlas-home .weather-scene :is(.weather-sky, .weather-rain, .weather-lightning) { display: block; }
-.atlas-home .weather-scene .weather-rain { opacity: .36; }
-.atlas-home .weather-scene .weather-lightning { animation-duration: 20s; }
 .atlas-home .site-noise { opacity: .14; }
 .atlas-home .hero-copy h1 { color: var(--theme-ink); }
 .atlas-home .hero-copy h1 em { color: var(--theme-accent); }
@@ -181,7 +175,4 @@
     .atlas-live > header { flex-wrap: wrap; }
     .admin-body .admin-content { padding-inline: .9rem; }
     .atlas-admin-summary .atlas-priority-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
-}
-@media (prefers-reduced-motion: reduce) {
-    .atlas-home .weather-scene :is(.weather-rain, .weather-lightning) { display: none; }
 }

@@ -116,9 +116,23 @@
         }
         a:hover { text-decoration: underline; }
         a:focus-visible { outline: .2rem solid var(--rain); outline-offset: .25rem; }
+        .error-motion-toggle {
+            position: fixed;
+            inset: 1rem 1rem auto auto;
+            min-height: 2.75rem;
+            padding: .45rem .8rem;
+            border: 1px solid var(--muted);
+            border-radius: .55rem;
+            background: var(--sky);
+            color: var(--text);
+            cursor: pointer;
+        }
+        .error-motion-toggle:focus-visible { outline: .2rem solid var(--rain); outline-offset: .25rem; }
+        @media (prefers-reduced-motion: reduce) { .error-motion-toggle { display: none; } }
     </style>
 </head>
 <body>
+    <button class="error-motion-toggle" type="button"></button>
     <main>
         <div class="weather" aria-hidden="true">
             <div class="cloud"><i class="eye"></i><i class="eye"></i><i class="mouth"></i></div>
@@ -130,5 +144,21 @@
         <p><span class="ar">{{ $arMessage }}</span><span class="en">{{ $enMessage }}</span></p>
         <a href="{{ url('/') }}"><span class="ar">الرجوع للرئيسية</span><span class="en">Back to home</span></a>
     </main>
+    <script>
+        const motionToggle = document.querySelector('.error-motion-toggle');
+        const motionRoot = document.documentElement;
+        const labelMotionToggle = () => {
+            const paused = motionRoot.dataset.weatherMotion === 'paused';
+            motionToggle.textContent = motionRoot.lang === 'en'
+                ? (paused ? 'Resume background motion' : 'Pause background motion')
+                : (paused ? 'تشغيل حركة الخلفية' : 'إيقاف حركة الخلفية');
+        };
+        motionToggle.addEventListener('click', () => {
+            motionRoot.dataset.weatherMotion = motionRoot.dataset.weatherMotion === 'paused' ? 'playing' : 'paused';
+            try { localStorage.setItem('majra-weather-motion', motionRoot.dataset.weatherMotion); } catch {}
+            labelMotionToggle();
+        });
+        labelMotionToggle();
+    </script>
 </body>
 </html>

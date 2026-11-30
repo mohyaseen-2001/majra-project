@@ -12,7 +12,6 @@ import './admin-reports';
 import './admin-resource';
 import './assistant';
 import './animations';
-import './weather-scene';
 import './preferences';
 
 import Alpine from 'alpinejs';
