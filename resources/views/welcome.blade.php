@@ -76,13 +76,13 @@
             </div>
         </section>
         <section class="mission-strip" id="how-it-works">
-            <div class="strip-label"><span>01</span><div><small>الفكرة</small><strong>من المعلومة إلى قرار أوضح</strong></div></div>
+            <div class="strip-label"><div><small>الفكرة</small><strong>من المعلومة إلى قرار أوضح</strong></div></div>
             <p>بلاغات المواطنين، فحص الصورة بالذكاء الاصطناعي، ومراجعة بشرية — ضمن مسار واحد يوضح مصدر كل معلومة.</p>
-            <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" aria-label="مَجرى">←</a>
+            <a class="landing-about-link" href="{{ route('about') }}">اعرف كيف بشتغل مَجرى <span aria-hidden="true">←</span></a>
         </section>
 
         <section class="roles-section" id="for-who">
-            <div class="section-heading"><div><span class="eyebrow">منظومة واحدة، أدوار واضحة</span><h2>كل طرف يضيف <em>صورة أوضح</em></h2></div><span class="section-index">02 / 04</span></div>
+            <div class="section-heading"><div><h2>كل طرف يضيف <em>صورة أوضح</em></h2></div></div>
             <div class="role-grid">
                 <article class="role-card role-citizen"><span class="role-number">01 / المواطن</span><span class="role-icon" aria-hidden="true">⌖</span><h3>بلّغ. تابع. خليك بأمان.</h3><p>شارك موقع الخطر وصورته، تابع حالة بلاغك، واطّلع على دليل السلامة.</p><span class="role-line"></span></article>
                 <article class="role-card role-ai"><span class="role-number">02 / التحقق</span><span class="role-icon" aria-hidden="true">◉</span><h3>تحقق يساعد المراجعة</h3><p>يحلّل مَجرى الصورة وينشر البلاغات الواضحة، ويُحيل الحالات الملتبسة إلى فريق المراجعة.</p><span class="role-line"></span></article>
@@ -90,8 +90,12 @@
                 <article class="role-card role-company"><span class="role-number">04 / الشركات</span><span class="role-icon" aria-hidden="true">▤</span><h3>راقب مناطق عملك</h3><p>مساحات متابعة وتقارير مخاطر تساعد فرق التشغيل على الاستعداد.</p><span class="role-line"></span></article>
             </div>
         </section>
+        <section class="atlas-landing-end atlas-home-end" aria-labelledby="home-next">
+            <div><h2 id="home-next">قبل ما تطلع، شيّك وضع الطريق</h2><p>الخريطة بتجمع التنبيهات السارية وإغلاقات الطرق في مكان واحد.</p></div>
+            <x-landing-actions />
+        </section>
     </main>
 
-    <footer class="site-footer"><a class="brand" href="{{ route('home') }}">@include('layouts.brand-mark')<span>مَجرى<small>Orange Coding Academy · مشروع تخرج</small></span></a><span>المعلومة الموثوقة تصنع فرقاً.</span><span>الأردن · <span id="year">{{ date('Y') }}</span></span></footer>
+    @include('layouts.public-footer')
 </body>
 </html>
