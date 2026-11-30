@@ -4,6 +4,9 @@
             <div><span class="eyebrow"><span class="live-dot"></span> رصد مَجرى</span><h1>خريطة المخاطر</h1><p>بلاغات موثّقة وإغلاقات وتنبيهات في مكان واحد. موقعك لا يُتابع في الخلفية.</p></div>
             <a class="button" href="{{ route('reports.create') }}">＋ أرسل بلاغاً</a>
         </div>
+        @if ($area !== '')
+            <p>عرض السجلات في {{ $area }} · <a class="text-link" href="{{ route('map') }}">عرض كل المناطق</a></p>
+        @endif
         <div class="map-legend" aria-label="مفتاح الخريطة">
             <span><i class="legend-dot danger"></i> خطر مرتفع</span><span><i class="legend-dot caution"></i> تنبيه</span><span><i class="legend-dot closure"></i> إغلاق طريق</span><span class="map-count">{{ $reports->count() }} بلاغاً موثّقاً</span>
         </div>

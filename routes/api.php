@@ -12,7 +12,7 @@ Route::get('rainfall', [PublicMapDataController::class, 'rainfall'])
     ->middleware(['web', 'auth', 'role:admin,company', 'throttle:30,1'])->name('rainfall');
 Route::get('hospitals', [PublicMapDataController::class, 'hospitals'])->middleware('throttle:10,1');
 Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
-Route::post('safety-assistant', SafetyAssistantController::class)->middleware('throttle:20,1')->name('safety-assistant');
+Route::post('safety-assistant', SafetyAssistantController::class)->middleware(['web', 'throttle:20,1'])->name('safety-assistant');
 
 Route::middleware(['web', 'auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('road-closure-drafts', RoadClosureDraftController::class)->middleware('throttle:8,1')->name('admin.road-closure-drafts');

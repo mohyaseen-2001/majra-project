@@ -14,16 +14,32 @@ if (panel) {
         if (/لون|الخريطة|خطر/.test(q)) return 'تحقق من مستوى الخطر وحالة البلاغ ووقت تحديثه ومصدره. الألوان لا تغني عن تعليمات الجهات الرسمية.';
         return 'أستطيع المساعدة بالسلامة والبلاغات وألوان الخريطة والطوارئ والمستشفيات. راجع دليل السلامة، واتصل بـ911 عند الخطر المباشر.';
     };
-    const append = (text, kind = 'assistant') => {
-        const bubble = document.createElement('p'); bubble.className = `chat-bubble ${kind}`; bubble.textContent = text; messages.append(bubble); messages.scrollTop = messages.scrollHeight;
+    const append = (text, kind = 'assistant', mapUrl, mapLabel) => {
+        const bubble = document.createElement('p'); bubble.className = `chat-bubble ${kind}`; bubble.textContent = text;
+        bubble.style.whiteSpace = 'pre-line';
+        if (mapUrl) {
+            const link = document.createElement('a');
+            link.className = 'text-link';
+            link.href = mapUrl;
+            link.textContent = mapLabel;
+            bubble.append(document.createElement('br'), link);
+        }
+        messages.append(bubble); messages.scrollTop = messages.scrollHeight;
     };
     form.addEventListener('submit', async (event) => {
         event.preventDefault(); const question = input.value.trim(); if (!question) return;
         append(question, 'user'); input.value = ''; input.disabled = true;
-        try { const { data } = await axios.post('/api/safety-assistant', { question }); append(data.answer); }
+        try {
+            const { data } = await axios.post('/api/safety-assistant', { question });
+            append(data.answer, 'assistant', data.map_url, data.map_label);
+        }
         catch { append(fallback(question)); }
         finally { input.disabled = false; input.focus(); }
     });
     panel.querySelectorAll('[data-chat-prompt]').forEach((button) => button.addEventListener('click', () => { input.value = button.dataset.chatPrompt; form.requestSubmit(); }));
+    panel.querySelector('[data-chat-area-prompt]')?.addEventListener('click', (event) => {
+        input.value = event.currentTarget.dataset.chatAreaPrompt;
+        input.focus();
+    });
     panel.querySelector('[data-chat-toggle]')?.addEventListener('click', () => { const open = panel.classList.toggle('chat-open'); panel.querySelector('[data-chat-toggle]').setAttribute('aria-expanded', String(open)); if (open) input.focus(); });
 }

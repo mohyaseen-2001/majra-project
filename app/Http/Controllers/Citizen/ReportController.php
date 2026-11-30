@@ -8,6 +8,7 @@ use App\Models\Alert;
 use App\Models\Report;
 use App\Models\RoadClosure;
 use App\Services\GeminiFloodAnalyzer;
+use App\Services\RoadStatus;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -17,21 +18,30 @@ use Illuminate\Support\Str;
 
 class ReportController extends Controller
 {
-    public function map(Request $request): View
+    public function map(Request $request, RoadStatus $roads): View
     {
-        $reports = Report::query()->publiclyVisible()->latest()->limit(300)->get();
+        $reports = Report::query()->publiclyVisible()->latest();
         $closures = RoadClosure::query()->currentlyActive()->latest()->latest('id');
         $showAlertHistory = $request->query('alert_view') === 'history';
         $alerts = $showAlertHistory
             ? Alert::query()->where('is_active', true)->where('published_at', '<=', now())->where('expires_at', '<=', now())->latest('expires_at')->latest('id')
             : Alert::query()->currentlyActive()->prioritized();
 
+        $area = $request->query('area');
+        $area = is_string($area) && mb_strlen($area) <= 120 ? trim($area) : '';
+        if ($area !== '') {
+            $roads->filterArea($reports->where('status', 'approved'), $area);
+            $roads->filterArea($closures, $area);
+            $roads->filterArea($alerts, $area);
+        }
+
         return view('citizen.map', [
-            'reports' => $reports,
+            'reports' => $reports->limit(300)->get(),
             'closures' => (clone $closures)->paginate(5, ['*'], 'closures_page')->withQueryString(),
             'mapClosures' => $closures->whereNotNull('latitude')->whereNotNull('longitude')->limit(300)->get(),
             'alerts' => $alerts->paginate(5, ['*'], 'alerts_page')->withQueryString(),
             'showAlertHistory' => $showAlertHistory,
+            'area' => $area,
         ]);
     }
 

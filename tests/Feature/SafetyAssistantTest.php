@@ -2,11 +2,65 @@
 
 namespace Tests\Feature;
 
+use App\Models\Alert;
+use App\Models\Report;
+use App\Models\RoadClosure;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class SafetyAssistantTest extends TestCase
 {
+    use RefreshDatabase;
+
+    public function test_road_status_returns_current_public_records_for_the_named_area(): void
+    {
+        Http::preventStrayRequests();
+        $location = ['area_name' => 'عمّان - وادي السير', 'latitude' => 31.95, 'longitude' => 35.85];
+        RoadClosure::create($location + ['title' => 'إغلاق الجسر', 'status' => 'active']);
+        RoadClosure::create($location + ['title' => 'إغلاق منتهٍ', 'status' => 'active', 'ends_at' => now()->subHour()]);
+        Alert::create(['area_name' => 'عمّان', 'title' => 'تنبيه الأمطار', 'message' => 'رسالة اختبار', 'is_active' => true, 'published_at' => now()->subHour()]);
+        Alert::create(['area_name' => 'الزرقاء', 'title' => 'تنبيه خارج المنطقة', 'message' => 'رسالة اختبار', 'is_active' => true, 'published_at' => now()->subHour()]);
+        Report::factory()->create($location + ['title' => 'بلاغ منشور', 'status' => 'approved']);
+        Report::factory()->create($location + ['title' => 'بلاغ خاص', 'status' => 'pending']);
+        Report::factory()->create($location + ['title' => 'بلاغ منتهٍ', 'status' => 'approved', 'expires_at' => now()->subHour()]);
+        Report::factory()->create($location + ['title' => 'بلاغ محلول', 'status' => 'resolved']);
+
+        $this->postJson('/api/safety-assistant', ['question' => 'شو وضع الطرق بعمان؟'])
+            ->assertOk()->assertJsonMissingPath('map_url')->assertJsonMissing(['answer' => 'إغلاق الجسر']);
+
+        $this->actingAs(User::factory()->create());
+        $response = $this->postJson('/api/safety-assistant', ['question' => 'شو وضع الطرق بعمان هسه؟'])->assertOk();
+        $answer = $response->json('answer');
+        foreach (['إغلاق الجسر', 'تنبيه الأمطار', 'بلاغ منشور'] as $title) {
+            $this->assertStringContainsString($title, $answer);
+        }
+        foreach (['إغلاق منتهٍ', 'تنبيه خارج المنطقة', 'بلاغ خاص', 'بلاغ منتهٍ', 'بلاغ محلول'] as $title) {
+            $this->assertStringNotContainsString($title, $answer);
+        }
+        $response->assertJsonPath('map_url', route('map', ['area' => 'عمان'], false));
+
+        $this->withoutVite()->get($response->json('map_url'))
+            ->assertOk()->assertSee('عرض السجلات في عمان')->assertSee('إغلاق الجسر')
+            ->assertDontSee('تنبيه خارج المنطقة');
+        Http::assertNothingSent();
+    }
+
+    public function test_road_status_asks_for_an_area_and_handles_no_records(): void
+    {
+        Http::preventStrayRequests();
+        $this->actingAs(User::factory()->create());
+
+        $this->postJson('/api/safety-assistant', ['question' => 'شو وضع الطرق بمنطقتي؟'])
+            ->assertOk()->assertJsonMissingPath('map_url');
+        $this->postJson('/api/safety-assistant', ['question' => 'What roads are closed in Sahab?'])
+            ->assertOk()
+            ->assertJsonPath('answer', 'Majra has no current closures, alerts or published reports matching Sahab. This does not confirm that roads are open.')
+            ->assertJsonPath('map_url', '/map?area=Sahab');
+        Http::assertNothingSent();
+    }
+
     public function test_english_report_question_works_without_gemini(): void
     {
         Http::preventStrayRequests();
