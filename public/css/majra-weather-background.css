@@ -8,6 +8,7 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
 
 .weather-scene {
     --flag-opacity: .28;
+    --flag-right: clamp(1.5rem, 3vw, 3rem);
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -53,7 +54,7 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
 .weather-storm { inset: 0; width: 100%; height: 100%; z-index: 1; }
 
 .weather-flag {
-    inset: 10vh auto auto 10vw;
+    inset: 12svh var(--flag-right) auto auto;
     width: clamp(16rem, 46vw, 47rem);
     aspect-ratio: 1.65;
     opacity: var(--flag-opacity);
@@ -90,12 +91,17 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
 .admin-topbar .weather-flag-badge { width: 2.8rem; }
 
 .atlas-home .weather-flag {
-    inset: 13vh 2vw auto auto;
     width: clamp(16rem, 43vw, 41rem);
 }
 
 .admin-body .weather-flag {
-    inset: 11vh auto auto 24vw;
+    width: clamp(16rem, 42vw, 40rem);
+}
+
+@media (min-width: 721px) {
+    [dir="rtl"] .admin-body .weather-scene {
+        --flag-right: calc(246px + clamp(1.5rem, 3vw, 3rem));
+    }
 }
 
 @keyframes majra-cloud-drift {
@@ -106,7 +112,8 @@ body:has(> .weather-scene) :is(.majra-site, .ops-shell, .auth-shell) {
 :root[data-weather-motion="paused"] .weather-scene > * { animation: none; }
 
 @media (max-width: 650px) {
-    .weather-flag, .atlas-home .weather-flag, .admin-body .weather-flag { inset: 14vh auto auto 4vw; width: min(83vw, 27rem); }
+    .weather-scene { --flag-right: 1rem; }
+    .weather-flag, .atlas-home .weather-flag, .admin-body .weather-flag { inset-block-start: 14svh; width: min(83vw, 27rem); }
     .weather-flag-badge { width: 2.8rem; }
 }
 
