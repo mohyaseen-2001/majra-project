@@ -26,5 +26,6 @@
                 {{ $slot }}
             </section>
         </main>
+        <x-safety-assistant />
     </body>
 </html>

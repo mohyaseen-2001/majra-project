@@ -15,3 +15,4 @@
         <a class="button button-small" href="{{ route('login') }}">تسجيل الدخول</a>
     @endauth
 </header>
+<x-safety-assistant />

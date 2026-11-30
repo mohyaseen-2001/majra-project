@@ -38,7 +38,8 @@ if (panel) {
     });
     panel.querySelectorAll('[data-chat-prompt]').forEach((button) => button.addEventListener('click', () => { input.value = button.dataset.chatPrompt; form.requestSubmit(); }));
     panel.querySelector('[data-chat-area-prompt]')?.addEventListener('click', (event) => {
-        input.value = event.currentTarget.dataset.chatAreaPrompt;
+        const { chatAreaPrompt, chatAreaPromptEn } = event.currentTarget.dataset;
+        input.value = document.documentElement.lang === 'en' ? chatAreaPromptEn : chatAreaPrompt;
         input.focus();
     });
     panel.querySelector('[data-chat-toggle]')?.addEventListener('click', () => { const open = panel.classList.toggle('chat-open'); panel.querySelector('[data-chat-toggle]').setAttribute('aria-expanded', String(open)); if (open) input.focus(); });

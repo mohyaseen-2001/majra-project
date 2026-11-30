@@ -34,5 +34,8 @@
                 {{ $slot }}
             </main>
         </div>
+        @if (auth()->user()?->hasRole('citizen'))
+            <x-safety-assistant />
+        @endif
     </body>
 </html>

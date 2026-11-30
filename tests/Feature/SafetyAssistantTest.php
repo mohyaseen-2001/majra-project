@@ -14,6 +14,27 @@ class SafetyAssistantTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_the_assistant_appears_once_on_public_and_citizen_pages(): void
+    {
+        $this->withoutVite();
+        foreach (['/', '/about', '/safety', '/contact', '/pricing', '/checkout', '/login', '/register', '/forgot-password'] as $page) {
+            $response = $this->get($page)->assertOk();
+            $this->assertSame(1, substr_count($response->getContent(), 'data-safety-assistant'), $page);
+        }
+
+        $this->actingAs(User::factory()->citizen()->create());
+        $report = Report::factory()->create(['status' => 'approved']);
+        foreach (['/dashboard', '/map', '/feed', '/reports/create', "/reports/{$report->public_id}", '/profile'] as $page) {
+            $response = $this->get($page)->assertOk();
+            $this->assertSame(1, substr_count($response->getContent(), 'data-safety-assistant'), $page);
+        }
+
+        $this->actingAs(User::factory()->company()->create())->get('/profile')
+            ->assertOk()->assertDontSee('data-safety-assistant', false);
+        $this->actingAs(User::factory()->admin()->create())->get('/admin/dashboard')
+            ->assertOk()->assertDontSee('data-safety-assistant', false);
+    }
+
     public function test_road_status_returns_current_public_records_for_the_named_area(): void
     {
         Http::preventStrayRequests();
