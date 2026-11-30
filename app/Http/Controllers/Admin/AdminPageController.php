@@ -12,6 +12,7 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Services\StripeCheckoutService;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Collection;
 use Illuminate\Contracts\View\View;
 
 class AdminPageController extends Controller
@@ -20,6 +21,11 @@ class AdminPageController extends Controller
 
     public function rainfall(): View
     {
+        return view('admin.rainfall', ['markers' => $this->mapMarkers()]);
+    }
+
+    private function mapMarkers(): Collection
+    {
         $reports = Report::query()->publiclyVisible()->where('status', 'approved')
             ->where('created_at', '>=', now()->subDay())
             ->latest()->limit(200)->get()
@@ -27,13 +33,13 @@ class AdminPageController extends Controller
                 'lat' => (float) $report->latitude, 'lng' => (float) $report->longitude,
                 'title' => $report->title, 'type' => 'report', 'url' => route('reports.show', $report->public_id),
             ]);
-        $closures = RoadClosure::query()->currentlyActive()->latest()->limit(200)->get()
+        $closures = RoadClosure::query()->currentlyActive()->whereNotNull('latitude')->whereNotNull('longitude')->latest()->limit(200)->get()
             ->map(fn (RoadClosure $closure) => [
                 'lat' => (float) $closure->latitude, 'lng' => (float) $closure->longitude,
                 'title' => $closure->title, 'type' => 'closure',
             ]);
 
-        return view('admin.rainfall', ['markers' => $reports->concat($closures)->values()]);
+        return $reports->concat($closures)->values();
     }
 
     public function dashboard(): View
@@ -45,12 +51,15 @@ class AdminPageController extends Controller
             'stats' => [
                 'pending' => Report::whereIn('status', ['pending', 'ai_checked'])->count(),
                 'approved' => Report::where('status', 'approved')->count(),
-                'closures' => RoadClosure::where('status', 'active')->count(),
-                'alerts' => Alert::where('is_active', true)->count(),
+                'closures' => RoadClosure::query()->currentlyActive()->count(),
+                'alerts' => Alert::query()->currentlyActive()->count(),
                 'citizens' => User::where('role', 'citizen')->count(),
                 'contacts' => Contact::where('status', 'new')->count(),
             ],
-            'reports' => Report::with('user:id,name')->latest()->limit(7)->get(),
+            'reports' => Report::with('user:id,name')->whereIn('status', ['pending', 'ai_checked'])
+                ->orderByRaw("CASE risk_level WHEN 'critical' THEN 0 WHEN 'high' THEN 1 ELSE 2 END")
+                ->latest()->limit(5)->get(),
+            'markers' => $this->mapMarkers(),
             'trend' => $trend,
             'pulse' => Report::whereIn('status', ['pending', 'ai_checked'])->where('created_at', '>=', now()->subHours(3))->count(),
             'services' => [

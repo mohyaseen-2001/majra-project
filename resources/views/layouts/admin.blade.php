@@ -21,10 +21,26 @@
         <div class="sidebar-bottom"><div class="service-heartbeat"><i></i><span>نبض مَجرى<small>الاتصال مستقر</small></span></div><a href="{{ route('home') }}">عرض الموقع ↗</a></div>
     </aside>
     <main class="admin-main">
-        <header class="admin-topbar"><button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="فتح القائمة">☰</button><div><span class="topbar-kicker">منصة الإنذار المبكر الأردنية</span><strong>@yield('title', 'غرفة العمليات')</strong></div><div class="admin-account"><span>{{ auth()->user()->name }}<small>مسؤول النظام</small></span><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">خروج</button></form></div></header>
+        <header class="admin-topbar"><button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="قائمة الإدارة" aria-controls="admin-sidebar" aria-expanded="false">☰</button><div><span class="topbar-kicker atlas-identity"><x-jordan-flag /> منصة الإنذار المبكر الأردنية</span><strong>@yield('title', 'غرفة العمليات')</strong></div><div class="admin-account"><span>{{ auth()->user()->name }}<small>مسؤول النظام</small></span><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">خروج</button></form></div></header>
         <div class="admin-content">@yield('content')</div>
     </main>
 </div>
-<script>document.getElementById('sidebar-toggle')?.addEventListener('click',()=>document.getElementById('admin-sidebar').classList.toggle('open'));</script>
+<script>
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const adminSidebar = document.getElementById('admin-sidebar');
+    const setSidebarOpen = (open) => {
+        adminSidebar.classList.toggle('open', open);
+        sidebarToggle.setAttribute('aria-expanded', String(open));
+        if (open) adminSidebar.querySelector('a')?.focus();
+        else sidebarToggle.focus();
+    };
+    sidebarToggle.addEventListener('click', () => setSidebarOpen(!adminSidebar.classList.contains('open')));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && adminSidebar.classList.contains('open')) setSidebarOpen(false);
+    });
+    document.addEventListener('click', (event) => {
+        if (adminSidebar.classList.contains('open') && !adminSidebar.contains(event.target) && !sidebarToggle.contains(event.target)) setSidebarOpen(false);
+    });
+</script>
 @yield('scripts')
 </body></html>

@@ -58,7 +58,11 @@ class AdminDataController extends Controller
 
         foreach (['status', 'risk_level', 'severity', 'role', 'is_active'] as $filter) {
             if ($request->filled($filter) && in_array($filter, $searchable, true)) {
-                $query->where($filter, $request->query($filter));
+                if ($resource === 'reports' && $filter === 'status' && $request->query('status') === 'needs_review') {
+                    $query->whereIn('status', ['pending', 'ai_checked']);
+                } else {
+                    $query->where($filter, $request->query($filter));
+                }
             }
         }
 

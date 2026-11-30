@@ -9,9 +9,7 @@ use App\Http\Controllers\Company\CompanyRoutesController;
 use App\Http\Controllers\Company\CheckoutController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', [PublicPageController::class, 'home'])->name('home');
 
 Route::get('/about', [PublicPageController::class, 'about'])->name('about');
 Route::get('/safety', [PublicPageController::class, 'safety'])->name('safety');

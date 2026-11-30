@@ -1,10 +1,22 @@
-const animateLanding = () => {
-    const gsap = window.gsap;
-    if (!gsap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const hero = document.querySelector('.hero-copy');
-    if (hero) gsap.from(hero.children, { y: 18, opacity: 0, duration: 0.65, stagger: 0.1, ease: 'power2.out' });
-    const cards = document.querySelectorAll('.role-card');
-    if (cards.length) gsap.from(cards, { y: 22, opacity: 0, duration: 0.55, stagger: 0.1, delay: 0.25, ease: 'power2.out' });
-};
-if (document.readyState === 'complete') animateLanding();
-else window.addEventListener('load', animateLanding, { once: true });
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function motionEnabled() {
+    return !reducedMotion.matches && document.documentElement.dataset.weatherMotion !== 'paused';
+}
+
+const atlas = document.querySelector('[data-atlas-motion]');
+const mapPanel = document.querySelector('[data-map-detail]');
+
+if (atlas || mapPanel) {
+    if (atlas && motionEnabled()) {
+        import('motion/mini').then(({ animate }) => {
+            if (motionEnabled()) animate(atlas, { transform: ['translateY(7px)', 'translateY(0)'] }, { duration: .36 });
+        });
+    }
+    if (mapPanel) mapPanel.addEventListener('majra:map-selection', () => {
+        if (!motionEnabled()) return;
+        import('motion/mini').then(({ animate }) => {
+            if (motionEnabled()) animate(mapPanel, { opacity: [.8, 1], transform: ['translateY(4px)', 'translateY(0)'] }, { duration: .18 });
+        });
+    });
+}

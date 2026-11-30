@@ -18,6 +18,10 @@
         "vite": "^6.0.11"
     },
     "dependencies": {
-        "leaflet": "1.9.4"
+        "leaflet": "1.9.4",
+        "leaflet.markercluster": "^2.0.0",
+        "mapbox-gl": "^3.36.0",
+        "mapbox-gl-leaflet": "^0.0.16",
+        "motion": "^14.14.0"
     }
 }

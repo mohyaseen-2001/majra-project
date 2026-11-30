@@ -7,6 +7,7 @@ import '../css/assistant.css';
 import '../css/admin-health.css';
 import '../css/report-location.css';
 import '../css/weather-theme.css';
+import '../css/atlas.css';
 import './admin-reports';
 import './admin-resource';
 import './assistant';

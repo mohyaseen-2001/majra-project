@@ -5,7 +5,19 @@ if (body) {
     const drawer = document.getElementById('report-drawer');
     const backdrop = document.getElementById('drawer-backdrop');
     const toast = document.getElementById('admin-toast');
+    const drawerClose = document.getElementById('drawer-close');
     const state = { page: 1, lastPage: 1, reportId: null, timer: null };
+    const statusFilter = document.getElementById('report-status');
+    const previousPage = document.getElementById('reports-prev');
+    const nextPage = document.getElementById('reports-next');
+    const filters = new URLSearchParams(location.search);
+    const requestedStatus = filters.get('status');
+    if ([...statusFilter.options].some((option) => option.value === requestedStatus)) statusFilter.value = requestedStatus;
+    let pendingLoad;
+    let drawerTrigger;
+    drawer.inert = true;
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-labelledby', 'drawer-title');
     const labels = { pending: 'قيد المراجعة', ai_checked: 'فُحص آلياً', approved: 'معتمد', rejected: 'مرفوض', expired: 'منتهي', resolved: 'انتهى الخطر' };
 
     const notify = (message, error = false) => {
@@ -22,10 +34,20 @@ if (body) {
         return td;
     };
     const load = async () => {
+        pendingLoad?.abort();
+        const request = new AbortController();
+        pendingLoad = request;
+        previousPage.disabled = nextPage.disabled = true;
         body.innerHTML = '<tr><td colspan="7">جارٍ تحميل البلاغات…</td></tr>';
         try {
-            const { data } = await axios.get('/api/admin/reports', { params: { page: state.page, search: document.getElementById('report-search').value, status: document.getElementById('report-status').value, risk_level: document.getElementById('report-risk').value } });
+            const { data } = await axios.get('/api/admin/reports', { signal: request.signal, params: { page: state.page, search: document.getElementById('report-search').value, status: statusFilter.value, risk_level: document.getElementById('report-risk').value } });
             state.lastPage = data.meta.last_page;
+            if (state.page > state.lastPage) {
+                state.page = state.lastPage;
+                return load();
+            }
+            previousPage.disabled = state.page <= 1;
+            nextPage.disabled = state.page >= state.lastPage;
             document.getElementById('reports-total').textContent = `${data.meta.total} بلاغ`;
             document.getElementById('reports-page').textContent = `${state.page} / ${state.lastPage}`;
             body.replaceChildren();
@@ -56,7 +78,11 @@ if (body) {
                 row.addEventListener('keydown', (event) => { if (event.key === 'Enter') open(report.id); });
                 body.append(row);
             });
-        } catch (error) { body.innerHTML = '<tr><td colspan="7">تعذر تحميل البيانات.</td></tr>'; notify(error.response?.data?.message || 'تعذر الاتصال بواجهة البيانات.', true); }
+        } catch (error) {
+            if (request.signal.aborted) return;
+            body.innerHTML = '<tr><td colspan="7">تعذر تحميل البيانات.</td></tr>';
+            notify(error.response?.data?.message || 'تعذر الاتصال بواجهة البيانات.', true);
+        }
     };
     const open = async (id) => {
         try {
@@ -70,10 +96,22 @@ if (body) {
             const analysis = report.ai_analyses?.[0]; document.getElementById('drawer-ai').textContent = analysis ? `${analysis.is_flood === null ? 'لم يُحسم نوع المشهد' : (analysis.is_flood ? 'يرجّح وجود سيول' : 'لا يرجّح وجود سيول')} · خطر ${analysis.risk_level || 'غير محدد'} · ثقة ${analysis.confidence ?? '—'}` : 'لم يُجرَ الفحص بعد.';
             document.getElementById('drawer-note').value = analysis?.admin_notes || '';
             document.getElementById('drawer-false-report').checked = Boolean(report.is_false_report);
-            drawer.classList.add('open'); backdrop.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+            drawerTrigger = document.activeElement;
+            drawer.inert = false;
+            drawer.classList.add('open');
+            backdrop.classList.add('open');
+            drawer.setAttribute('aria-hidden', 'false');
+            drawerClose.focus();
         } catch (error) { notify(error.response?.data?.message || 'تعذر فتح تفاصيل البلاغ.', true); }
     };
-    const close = () => { drawer.classList.remove('open'); backdrop.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); };
+    const close = () => {
+        if (drawerTrigger?.isConnected && drawerTrigger !== document.body) drawerTrigger.focus();
+        else statusFilter.focus();
+        drawer.classList.remove('open');
+        backdrop.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+        drawer.inert = true;
+    };
     const review = async (status) => {
         if (!state.reportId) return;
         try { await axios.patch(`/api/admin/reports/${state.reportId}`, { status, admin_note: document.getElementById('drawer-note').value, is_false_report: status === 'rejected' && document.getElementById('drawer-false-report').checked }); notify(status === 'approved' ? 'تم اعتماد البلاغ وإضافة نقاطه.' : 'تم رفض البلاغ.'); close(); load(); }
@@ -85,7 +123,13 @@ if (body) {
     document.getElementById('report-risk').addEventListener('change', () => { state.page = 1; load(); });
     document.getElementById('reports-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; load(); } });
     document.getElementById('reports-next').addEventListener('click', () => { if (state.page < state.lastPage) { state.page++; load(); } });
-    document.getElementById('drawer-close').addEventListener('click', close); backdrop.addEventListener('click', close);
+    drawerClose.addEventListener('click', close);
+    backdrop.addEventListener('click', close);
+    drawer.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') close();
+    });
     document.querySelectorAll('[data-review]').forEach((button) => button.addEventListener('click', () => review(button.dataset.review)));
     load();
+    const record = Number(filters.get('record'));
+    if (Number.isSafeInteger(record) && record > 0) open(record);
 }

@@ -91,6 +91,8 @@ These credentials are for local academic demonstrations only. Change or remove t
 
 ## Optional integrations
 
+The Jordan atlas works with OpenStreetMap by default. To enable Mapbox GL JS, add a public Mapbox token (starts with `pk.`) as `VITE_MAPBOX_TOKEN` in `.env`, then rebuild with `npm run build`. To apply custom Mapbox Studio styles in both themes, set `VITE_MAPBOX_STYLE_LIGHT` and `VITE_MAPBOX_STYLE_DARK` to the respective style URLs. The simplified Jordan boundary comes from [geoBoundaries, JOR ADM0](https://www.geoboundaries.org/api/current/gbOpen/JOR/ADM0/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The landing-page terrain lines are illustrative.
+
 Keep API keys and payment secrets in the ignored local `.env` file. Never commit `.env` or paste secret values into this README.
 
 - **Gemini** uses `GEMINI_API_KEY` and defaults to `gemini-3.1-flash-lite`. Clear flood reports can be published automatically. A clear image without a visible hazard can be declined. Inconclusive results and provider failures go to manual review.

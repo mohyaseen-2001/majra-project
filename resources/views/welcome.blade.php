@@ -9,23 +9,27 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     @include('layouts.appearance')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="majra-site">
+<body class="majra-site atlas-home">
     <div class="site-noise" aria-hidden="true"></div>
     @include('layouts.public-header')
 
     <main>
         <section class="hero-section" aria-labelledby="hero-title">
             <div class="hero-copy">
-                <div class="eyebrow"><span class="live-dot"></span> منصة أردنية للإنذار المبكر</div>
+                <div class="eyebrow atlas-identity"><x-jordan-flag /> منصة أردنية للإنذار المبكر</div>
                 <h1 id="hero-title">اعرف الخطر<br><em>قبل ما يصير بطريقك</em></h1>
                 <p class="hero-lede">صورة أوضح عن السيول وإغلاقات الطرق — تجمع البلاغات والتنبيهات في مكان واحد، لتوصل المعلومة للناس وقت ما تفرق.</p>
                 <div class="hero-actions">
-                    <a class="button" href="{{ auth()->check() ? (auth()->user()->hasRole('citizen') ? route('map') : (auth()->user()->hasRole('company') ? route('company.dashboard') : route('admin.dashboard'))) : route('login') }}">{{ auth()->check() && auth()->user()->hasRole('citizen') ? 'افتح الخريطة' : (auth()->check() ? 'لوحة المتابعة' : 'سجّل الدخول') }} <span aria-hidden="true">←</span></a>
-                    <a class="text-link" href="#how-it-works">اكتشف الفكرة <span aria-hidden="true">↓</span></a>
+                    @if(auth()->guest() || auth()->user()->hasRole('citizen'))
+                        <a class="button" href="{{ route('map') }}">خريطة التنبيهات <span aria-hidden="true">←</span></a>
+                        <a class="button atlas-secondary" href="{{ route('reports.create') }}">بلّغ عن خطر</a>
+                    @else
+                        <a class="button" href="{{ route('dashboard') }}">لوحة المتابعة <span aria-hidden="true">←</span></a>
+                        <a class="text-link" href="#how-it-works">اكتشف الفكرة <span aria-hidden="true">↓</span></a>
+                    @endif
                 </div>
                 <div class="hero-note"><span class="note-icon" aria-hidden="true">⌖</span><span>ما بنتتبع موقعك بالخلفية.<br><b>موقعك إلك — بتشاركه بإذنك.</b></span></div>
             </div>
@@ -33,31 +37,44 @@
             <div class="radar-wrap" aria-label="تصور بصري لغرفة عمليات مَجرى">
                 <div class="radar-glow"></div>
                 <div class="radar-card">
-                    <div class="radar-topline"><span class="panel-kicker">رصد مَجرى <b>مركز العمليات</b></span><span class="panel-time"><i></i> مصادر البيانات متصلة</span></div>
-                    <div class="map-scene" id="map-preview">
+                    <div class="radar-topline"><span class="panel-kicker">أطلس مَجرى</span><x-jordan-flag /></div>
+                    <div class="map-scene" id="map-preview" data-atlas-motion>
                         <div class="contour contour-one"></div><div class="contour contour-two"></div><div class="contour contour-three"></div>
-                        <svg class="jordan-outline" viewBox="0 0 300 390" role="img" aria-label="رسم توضيحي لخريطة الأردن">
-                            <path d="M115 18 176 28 196 63 220 80 209 119 229 141 217 177 236 207 220 244 233 278 208 313 197 365 168 372 151 342 126 327 111 292 94 270 101 231 84 204 98 169 86 140 100 111 91 80 108 55Z" />
-                            <path class="map-river" d="M109 76c18 21-2 39 12 55s-10 37 7 56-8 36 11 55-6 34 11 50-1 33 13 50" />
-                            <circle class="city-point point-north" cx="155" cy="92" r="5"/><circle class="city-point point-central" cx="160" cy="184" r="6"/><circle class="city-point point-south" cx="180" cy="280" r="4"/>
-                            <circle class="point-pulse" cx="160" cy="184" r="14"/>
-                        </svg>
-                        <span class="map-label label-amman">عمّان <i></i></span>
-                        <span class="map-label label-irbid">إربد</span>
-                        <span class="map-label label-aqaba">العقبة</span>
-                        <span class="map-caption">معاينة توضيحية · افتح الخريطة للتفاصيل الحية</span>
-                        <div class="map-legend"><span><i class="legend-blue"></i> مياه</span><span><i class="legend-amber"></i> تنبيه</span><span><i class="legend-red"></i> خطر</span></div>
+                        <img class="atlas-outline" src="{{ asset('images/jordan-atlas.svg') }}" width="546" height="540" alt="حدود الأردن">
+                        <span class="map-caption">معاينة توضيحية</span>
                     </div>
                     <div class="radar-footer">
-                        <div><span class="footer-label">الطقس</span><strong>Open‑Meteo · افتح الخريطة</strong></div>
-                        <div><span class="footer-label">البلاغات</span><strong>فحص آلي ومراجعة عند الحاجة</strong></div>
-                        <div class="signal"><span class="signal-bars"><i></i><i></i><i></i><i></i></span><span>حالة المنصة</span></div>
+                        <div><span class="footer-label">حدود الخريطة</span><a class="text-link" href="https://www.geoboundaries.org/">geoBoundaries</a> · <a class="text-link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
                     </div>
                 </div>
                 <div class="radar-coordinate">الأردن <span>خريطة عامة</span></div>
             </div>
         </section>
 
+        <section class="atlas-live" aria-labelledby="atlas-live-title">
+            <header class="card-heading">
+                <div><h2 id="atlas-live-title">التنبيهات السارية</h2></div>
+                @if(auth()->guest() || auth()->user()->hasRole('citizen'))
+                    <a class="text-link" href="{{ route('map') }}#current-alerts">عرض الكل</a>
+                @endif
+            </header>
+            <div class="atlas-live-grid">
+                @if($activeAlerts === null)
+                    <p class="empty-state">تعذّر جلب التنبيهات الآن. حدّث الصفحة للمحاولة مرة أخرى.</p>
+                @else
+                @forelse($activeAlerts as $alert)
+                    <article class="citizen-card atlas-alert">
+                        <span class="severity-tag severity-{{ $alert->severity }}">{{ ['critical' => 'طارئ', 'warning' => 'تحذير'][$alert->severity] ?? 'معلومة' }}</span>
+                        <h3>{{ $alert->title }}</h3>
+                        <p>{{ $alert->area_name ?: 'الأردن' }} · {{ $alert->source === 'demo' ? 'عرض تجريبي' : 'مَجرى' }}</p>
+                        @if($alert->published_at)<time datetime="{{ $alert->published_at->toIso8601String() }}">{{ $alert->published_at->timezone('Asia/Amman')->format('d/m/Y H:i') }}</time>@endif
+                    </article>
+                @empty
+                    <p class="empty-state">لا توجد تنبيهات منشورة وسارية الآن.</p>
+                @endforelse
+                @endif
+            </div>
+        </section>
         <section class="mission-strip" id="how-it-works">
             <div class="strip-label"><span>01</span><div><small>الفكرة</small><strong>من المعلومة إلى قرار أوضح</strong></div></div>
             <p>بلاغات المواطنين، فحص الصورة بالذكاء الاصطناعي، ومراجعة بشرية — ضمن مسار واحد يوضح مصدر كل معلومة.</p>
