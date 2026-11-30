@@ -47,7 +47,6 @@
                         <div><span class="footer-label">حدود الخريطة</span><a class="text-link" href="https://www.geoboundaries.org/">geoBoundaries</a> · <a class="text-link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
                     </div>
                 </div>
-                <div class="radar-coordinate">الأردن <span>خريطة عامة</span></div>
             </div>
         </section>
 
