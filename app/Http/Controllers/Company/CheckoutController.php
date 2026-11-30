@@ -6,12 +6,29 @@ use App\Http\Controllers\Controller;
 use App\Models\SubscriptionPlan;
 use App\Services\StripeCheckoutService;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class CheckoutController extends Controller
 {
+    public function success(Request $request, StripeCheckoutService $checkout): RedirectResponse|View
+    {
+        $sessionId = $request->query('session_id');
+        $user = $request->user();
+        if ($user?->hasRole('company') && is_string($sessionId) && preg_match('/\Acs_test_[a-zA-Z0-9_]{1,240}\z/', $sessionId)) {
+            $payment = $user->company?->payments()
+                ->where('provider', 'stripe')->where('checkout_session_id', $sessionId)->first();
+
+            if ($payment && $checkout->confirmReturnedPayment($payment)) {
+                return redirect()->route('company.subscription')->with('success', 'تم تأكيد الدفع وتفعيل الاشتراك.');
+            }
+        }
+
+        return view('pages.payment-success');
+    }
+
     public function start(Request $request, StripeCheckoutService $checkout): RedirectResponse
     {
         $data = $request->validate(['plan_id' => ['required', 'integer', 'exists:subscription_plans,id']]);

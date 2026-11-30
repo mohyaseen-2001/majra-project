@@ -55,7 +55,7 @@ class StripeCheckoutService
             'status' => 'pending',
             'provider' => 'stripe',
         ]);
-        $minorUnitAmount = (int) round(((float) $plan->price) * ($plan->currency === 'JOD' ? 1000 : 100));
+        $minorUnitAmount = $this->minorUnitAmount((float) $plan->price, $plan->currency);
         $params = [
             'mode' => 'payment',
             'allowed_payment_method_types[0]' => 'card',
@@ -96,6 +96,53 @@ class StripeCheckoutService
                 : 'تعذر إنشاء جلسة الدفع التجريبية. لم يتم تفعيل الاشتراك.';
             throw new RuntimeException($message, previous: $exception);
         }
+    }
+
+    public function confirmReturnedPayment(Payment $payment): bool
+    {
+        if ($payment->status === 'paid') {
+            return true;
+        }
+
+        if ($payment->status !== 'pending' || ! self::configured()) {
+            return false;
+        }
+
+        try {
+            $session = Http::withBasicAuth((string) config('services.stripe.secret'), '')
+                ->connectTimeout(4)->timeout(10)
+                ->get('https://api.stripe.com/v1/checkout/sessions/'.rawurlencode($payment->checkout_session_id), [
+                    'expand' => ['payment_intent.latest_charge'],
+                ])->throw()->json();
+        } catch (ConnectionException|RequestException) {
+            return $payment->refresh()->status === 'paid';
+        }
+
+        $intent = $session['payment_intent'] ?? null;
+        $chargedAt = $intent['latest_charge']['created'] ?? null;
+        if (($session['id'] ?? null) !== $payment->checkout_session_id
+            || ($session['livemode'] ?? null) !== false
+            || ($session['status'] ?? null) !== 'complete'
+            || ($session['payment_status'] ?? null) !== 'paid'
+            || ($session['metadata']['company_id'] ?? null) !== (string) $payment->company_id
+            || ($session['metadata']['subscription_id'] ?? null) !== (string) $payment->subscription_id
+            || ($session['currency'] ?? null) !== strtolower($payment->currency)
+            || ($session['amount_total'] ?? null) !== $this->minorUnitAmount((float) $payment->amount, $payment->currency)
+            || ($intent['status'] ?? null) !== 'succeeded'
+            || ! is_string($intent['id'] ?? null)
+            || ! is_int($chargedAt) || $chargedAt <= 0) {
+            return $payment->refresh()->status === 'paid';
+        }
+
+        $session['payment_intent'] = $intent['id'];
+        $this->completePaidSession($session, $chargedAt);
+
+        return $payment->refresh()->status === 'paid';
+    }
+
+    private function minorUnitAmount(float $amount, string $currency): int
+    {
+        return (int) round($amount * ($currency === 'JOD' ? 1000 : 100));
     }
 
     public function completePaidSession(array $session, ?int $completedAt = null): void

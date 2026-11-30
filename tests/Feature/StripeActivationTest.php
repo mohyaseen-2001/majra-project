@@ -13,6 +13,54 @@ class StripeActivationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_checkout_return_confirms_only_the_company_own_paid_session_once(): void
+    {
+        config(['services.stripe.secret' => 'sk_test_demo', 'services.stripe.webhook_secret' => 'whsec_demo']);
+        $company = Company::factory()->create();
+        $company->user->update(['role' => 'company']);
+        $other = Company::factory()->create();
+        $other->user->update(['role' => 'company']);
+        $plan = SubscriptionPlan::create(['slug' => 'return', 'name' => 'Return', 'currency' => 'USD', 'price' => 39]);
+        $subscription = $company->subscriptions()->create(['subscription_plan_id' => $plan->id, 'status' => 'pending']);
+        $payment = $company->payments()->create([
+            'subscription_id' => $subscription->id, 'amount' => 39, 'currency' => 'USD',
+            'provider' => 'stripe', 'status' => 'pending', 'checkout_session_id' => 'cs_test_return',
+        ]);
+        $returnUrl = route('payment.success', ['session_id' => $payment->checkout_session_id]);
+        $chargedAt = now()->subMinutes(5)->startOfSecond();
+        $verified = [
+            'id' => $payment->checkout_session_id, 'mode' => 'payment', 'livemode' => false,
+            'status' => 'complete', 'payment_status' => 'paid', 'currency' => 'usd', 'amount_total' => 3900,
+            'metadata' => ['company_id' => (string) $company->id, 'subscription_id' => (string) $subscription->id],
+            'payment_intent' => ['id' => 'pi_demo', 'status' => 'succeeded', 'latest_charge' => ['created' => $chargedAt->timestamp]],
+        ];
+
+        Http::preventStrayRequests();
+        Http::fake(['https://api.stripe.com/v1/checkout/sessions/cs_test_return*' => Http::sequence()
+            ->push(array_replace($verified, ['status' => 'open', 'payment_status' => 'unpaid']))
+            ->push(array_replace($verified, ['amount_total' => 100]))
+            ->push($verified)]);
+
+        $this->get($returnUrl)->assertOk();
+        $this->actingAs($other->user)->get($returnUrl)->assertOk();
+        Http::assertNothingSent();
+
+        $this->actingAs($company->user)->get($returnUrl)->assertOk();
+        $this->get($returnUrl)->assertOk();
+        $this->assertSame('pending', $payment->refresh()->status);
+        $this->assertSame('pending', $subscription->refresh()->status);
+
+        $this->get($returnUrl)->assertRedirect(route('company.subscription'))->assertSessionHas('success');
+        $this->assertSame('paid', $payment->refresh()->status);
+        $this->assertSame($chargedAt->timestamp, $payment->paid_at->timestamp);
+        $this->assertSame('active', $subscription->refresh()->status);
+        $this->assertSame($chargedAt->copy()->addMonthNoOverflow()->timestamp, $subscription->ends_at->timestamp);
+
+        $this->get($returnUrl)->assertRedirect(route('company.subscription'));
+        Http::assertSentCount(3);
+        $this->assertSame($chargedAt->timestamp, $payment->refresh()->paid_at->timestamp);
+    }
+
     public function test_checkout_creates_one_card_session_and_reuses_it_until_expiration(): void
     {
         config(['services.stripe.secret' => 'sk_test_demo', 'services.stripe.webhook_secret' => 'whsec_demo']);

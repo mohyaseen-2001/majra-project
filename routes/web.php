@@ -42,7 +42,7 @@ Route::middleware(['auth', 'role:company'])->prefix('company')->name('company.')
     Route::post('/checkout', [CheckoutController::class, 'start'])->name('checkout');
 });
 Route::view('/checkout', 'pages.checkout')->name('checkout');
-Route::view('/payment/success', 'pages.payment-success')->name('payment.success');
+Route::get('/payment/success', [CheckoutController::class, 'success'])->name('payment.success');
 Route::view('/payment/cancel', 'pages.payment-cancel')->name('payment.cancel');
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
