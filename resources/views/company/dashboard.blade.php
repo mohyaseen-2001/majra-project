@@ -1,6 +1,6 @@
 <x-app-layout>
     <section class="citizen-page company-page">
-        <div class="citizen-heading"><div><span class="eyebrow">غرفة متابعة المؤسسات</span><h1>أهلاً، {{ $company->name }}</h1><p>ملخص المخاطر والإغلاقات في مناطق العمل التي اخترتها.</p></div><a class="button" href="{{ route('company.areas') }}">إدارة المناطق</a></div>
+        <div class="citizen-heading"><div><span class="eyebrow atlas-identity"><x-jordan-flag /> غرفة متابعة المؤسسات</span><h1>أهلاً، {{ $company->name }}</h1><p>ملخص المخاطر والإغلاقات في مناطق العمل التي اخترتها.</p></div><a class="button" href="{{ route('company.areas') }}">إدارة المناطق</a></div>
         <div class="ops-stats"><div class="ops-stat"><span>مناطق المتابعة</span><strong>{{ $areaCount }}</strong></div><div class="ops-stat"><span>إغلاقات نشطة في مناطقك</span><strong>{{ $closureCount }}</strong></div><div class="ops-stat"><span>الباقة</span><strong>{{ $activeSubscription?->plan?->name ?? 'مجانية / غير مفعلة' }}</strong></div></div>
         @if(session('success') || session('error') || session('info'))<div class="company-notice">{{ session('success') ?? session('error') ?? session('info') }}</div>@endif
         @if($activeSubscription?->ends_at)
@@ -12,7 +12,7 @@
             <h2>تنبيهات مناطق المتابعة</h2>
             <div class="company-list">
                 @forelse($alerts as $alert)
-                    <article><strong>{{ $alert->title }}</strong><span>{{ $alert->area_name }}</span><p>{{ $alert->message }}</p></article>
+                    <article><span class="severity-tag severity-{{ $alert->severity }}">{{ ['critical' => 'طارئ', 'warning' => 'تحذير'][$alert->severity] ?? 'معلومة' }}</span><strong>{{ $alert->title }}</strong><span>{{ $alert->area_name }} · {{ $alert->source === 'demo' ? 'عرض تجريبي' : 'مَجرى' }}</span><p>{{ $alert->message }}</p>@if($alert->published_at)<time datetime="{{ $alert->published_at->toIso8601String() }}">{{ $alert->published_at->timezone('Asia/Amman')->format('d/m/Y H:i') }}</time>@endif</article>
                 @empty
                     <p>لا توجد تنبيهات نشطة في مناطق المتابعة.</p>
                 @endforelse

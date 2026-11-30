@@ -17,19 +17,21 @@ use Illuminate\Support\Str;
 
 class ReportController extends Controller
 {
-    public function map(): View
+    public function map(Request $request): View
     {
-        $reports = Report::query()->publiclyVisible()
-            ->with('media')->latest()->limit(300)->get();
+        $reports = Report::query()->publiclyVisible()->latest()->limit(300)->get();
+        $closures = RoadClosure::query()->currentlyActive()->latest()->latest('id');
+        $showAlertHistory = $request->query('alert_view') === 'history';
+        $alerts = $showAlertHistory
+            ? Alert::query()->where('is_active', true)->where('published_at', '<=', now())->where('expires_at', '<=', now())->latest('expires_at')->latest('id')
+            : Alert::query()->currentlyActive()->prioritized();
 
         return view('citizen.map', [
             'reports' => $reports,
-            'closures' => RoadClosure::query()->where('status', 'active')->where(function ($query) {
-                $query->whereNull('ends_at')->orWhere('ends_at', '>', now());
-            })->get(),
-            'alerts' => Alert::query()->where('is_active', true)->where(function ($query) {
-                $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })->latest('published_at')->limit(20)->get(),
+            'closures' => (clone $closures)->paginate(5, ['*'], 'closures_page')->withQueryString(),
+            'mapClosures' => $closures->whereNotNull('latitude')->whereNotNull('longitude')->limit(300)->get(),
+            'alerts' => $alerts->paginate(5, ['*'], 'alerts_page')->withQueryString(),
+            'showAlertHistory' => $showAlertHistory,
         ]);
     }
 

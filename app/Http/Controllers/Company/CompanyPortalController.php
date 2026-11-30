@@ -34,11 +34,9 @@ class CompanyPortalController extends Controller
         $monitoredAreas = $monitoring ? $areas : collect();
         $reports = $this->inAreas(Report::query()->publiclyVisible(), $monitoredAreas)
             ->latest()->limit(6)->get();
-        $alerts = Alert::query()->where('is_active', true)
+        $alerts = Alert::query()->currentlyActive()
             ->whereIn('area_name', $monitoredAreas->where('alerts_enabled', true)->pluck('area_name'))
-            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-            ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
-            ->latest('published_at')->limit(5)->get();
+            ->prioritized()->limit(5)->get();
 
         return view('company.dashboard', [
             'company' => $company,
@@ -57,7 +55,7 @@ class CompanyPortalController extends Controller
         if (! $this->canMonitor($request)) {
             return $this->monitoringRequired();
         }
-        return view('company.areas', ['areas' => $this->company($request)->areas()->orderBy('area_name')->get()]);
+        return view('company.areas', ['areas' => $this->company($request)->areas()->orderBy('area_name')->paginate(5)]);
     }
 
     public function storeArea(Request $request): RedirectResponse
@@ -239,7 +237,7 @@ class CompanyPortalController extends Controller
             'plans' => SubscriptionPlan::query()->where('is_active', true)->orderBy('price')->get(),
             'subscription' => $activeSubscription ?? $company->subscriptions()->with('plan')->latest('id')->first(),
             'activeSubscription' => $activeSubscription,
-            'payments' => $company->payments()->latest()->limit(10)->get(),
+            'payments' => $company->payments()->latest()->latest('id')->paginate(5, ['*'], 'payments_page'),
             'stripeReady' => StripeCheckoutService::configured(),
         ]);
     }

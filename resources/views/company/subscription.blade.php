@@ -31,6 +31,7 @@
                 </article>
             @endforeach
         </div>
-        <h2 class="company-section-title">سجل الدفعات</h2><div class="company-list">@forelse($payments as $payment)<article><strong>{{ number_format((float)$payment->amount, 2) }} {{ $payment->currency }}</strong><span>{{ $payment->status === 'paid' ? 'مدفوع' : ($payment->status === 'failed' ? 'فشل' : 'بانتظار الدفع') }}</span><time>{{ $payment->created_at->format('Y-m-d H:i') }}</time></article>@empty<div class="citizen-card empty-state">لا توجد دفعات بعد.</div>@endforelse</div>
+        <h2 class="company-section-title" id="company-payments">سجل الدفعات</h2><div class="company-list">@forelse($payments as $payment)<article><strong>{{ number_format((float)$payment->amount, 2) }} {{ $payment->currency }}</strong><span>{{ $payment->status === 'paid' ? 'مدفوع' : ($payment->status === 'failed' ? 'فشل' : 'بانتظار الدفع') }}</span><time>{{ $payment->created_at->format('Y-m-d H:i') }}</time></article>@empty<div class="citizen-card empty-state">لا توجد دفعات بعد.</div>@endforelse</div>
+        <x-atlas-pagination :pages="$payments" anchor="company-payments" />
     </section>
 </x-app-layout>

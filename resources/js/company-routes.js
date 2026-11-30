@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { attachRainfallLayer } from './rainfall-layer';
+import { createJordanMap, withinJordan } from './maps';
 
 const element = document.getElementById('company-route-map');
 if (element) {
@@ -11,8 +12,7 @@ if (element) {
     const save = document.getElementById('route-save');
     const latitude = document.getElementById('route-lat');
     const longitude = document.getElementById('route-lng');
-    const map = L.map(element, { scrollWheelZoom: false }).setView([31.9539, 35.9106], 11);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+    const map = createJordanMap(element, { center: [31.9539, 35.9106], zoom: 11 });
     const line = L.polyline([], { color: '#10b9a6', weight: 5 }).addTo(map);
     const nodes = L.layerGroup().addTo(map);
     let points = [];
@@ -26,6 +26,7 @@ if (element) {
         map.fitBounds(saved.getBounds(), { padding: [24, 24], maxZoom: 15 });
     }
     for (const hazard of setup.hazards) {
+        if (!withinJordan(hazard.lat, hazard.lng)) continue;
         const label = document.createElement('span');
         label.textContent = hazard.title;
         L.circleMarker(hazard, { radius: 8, color: hazard.type === 'closure' ? '#7c3aed' : '#dc2626', fillOpacity: .8 }).addTo(map).bindPopup(label);

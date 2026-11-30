@@ -20,12 +20,18 @@ class CompanyRoutesController extends Controller
             return $this->subscriptionRequired();
         }
 
-        $routes = $company->routes()->latest('id')->get();
-        $selected = $request->filled('route') ? $routes->find($request->integer('route')) : $routes->first();
+        $search = trim($request->string('search')->limit(120)->toString());
+        $routes = $company->routes()->latest('id')
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$search.'%'))
+            ->paginate(5, ['*'], 'routes_page')->withQueryString();
+        $selected = $request->filled('route')
+            ? $company->routes()->find($request->integer('route'))
+            : $routes->first();
         abort_if($request->filled('route') && ! $selected, 404);
 
         return view('company.routes', [
             'routes' => $routes,
+            'search' => $search,
             'selected' => $selected,
             'matches' => $selected ? $monitor->nearby($selected) : collect(),
             'distance' => CompanyRouteMonitor::DISTANCE_METERS,

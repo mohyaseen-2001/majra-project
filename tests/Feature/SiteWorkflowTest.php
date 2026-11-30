@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Admin\AdminPageController;
+use App\Models\Alert;
 use App\Models\Company;
 use App\Models\Report;
 use App\Models\SubscriptionPlan;
@@ -50,6 +51,41 @@ class SiteWorkflowTest extends TestCase
             $this->getJson('/api/admin/'.$section)->assertOk()
                 ->assertJsonStructure(['data', 'meta' => ['current_page', 'last_page', 'total']]);
         }
+    }
+
+    public function test_alerts_remain_browsable_with_one_hundred_active_records(): void
+    {
+        $time = now()->subHour();
+        for ($number = 1; $number <= 100; $number++) {
+            Alert::create([
+                'title' => sprintf('Atlas alert %03d', $number),
+                'message' => 'Alert for pagination and priority.',
+                'severity' => $number === 1 ? 'critical' : 'warning',
+                'published_at' => $time,
+                'expires_at' => now()->addHour(),
+            ]);
+        }
+        Alert::create([
+            'title' => 'Atlas expired alert',
+            'message' => 'Expired alert for the archive.',
+            'published_at' => now()->subHours(2),
+            'expires_at' => $time,
+        ]);
+        Alert::create([
+            'title' => 'Atlas scheduled alert',
+            'message' => 'Scheduled alert should stay hidden.',
+            'published_at' => now()->addHour(),
+        ]);
+
+        $this->get('/')->assertOk()
+            ->assertSeeInOrder(['Atlas alert 001', 'Atlas alert 100', 'Atlas alert 099'])
+            ->assertDontSee('Atlas alert 098')->assertDontSee('Atlas scheduled alert');
+
+        $this->actingAs(User::factory()->citizen()->create())->get('/map')->assertOk()
+            ->assertViewHas('alerts', fn ($alerts) => $alerts->count() === 5 && $alerts->total() === 100)
+            ->assertSee('Atlas alert 097')->assertDontSee('Atlas alert 096')->assertDontSee('Atlas expired alert');
+        $this->get('/map?alerts_page=20')->assertOk()->assertSee('Atlas alert 002')->assertDontSee('Atlas alert 001');
+        $this->get('/map?alert_view=history')->assertOk()->assertSee('Atlas expired alert')->assertDontSee('Atlas alert 001');
     }
 
     public function test_citizen_report_upload_manual_review_points_and_resolution(): void

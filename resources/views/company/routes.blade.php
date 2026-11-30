@@ -8,17 +8,24 @@
         @if(session('success'))<p class="company-notice" role="status">{{ session('success') }}</p>@endif
         @if($errors->any())<p class="company-notice" role="alert">تعذّر حفظ التغيير. أدخل اسمًا صالحًا وارسم مسارًا من نقطتين مختلفتين على الأقل داخل الأردن.</p>@endif
 
-        @if($routes->isNotEmpty())
+        @if($routes->total() || $search !== '')
+            <section class="citizen-card atlas-saved-routes" id="saved-routes">
             <form class="citizen-card company-filters" method="GET" action="{{ route('company.routes') }}">
-                <label>المسار المحفوظ
-                    <select name="route">
-                        @foreach($routes as $companyRoute)
-                            <option value="{{ $companyRoute->id }}" @selected($companyRoute->is($selected))>{{ $companyRoute->name }}</option>
-                        @endforeach
-                    </select>
+                <label>ابحث في المسارات المحفوظة
+                    <input type="search" name="search" value="{{ $search }}" maxlength="120">
                 </label>
-                <button class="button button-small" type="submit">عرض المسار</button>
+                <button class="button button-small" type="submit">بحث</button>
+                @if($search !== '')<a class="text-link" href="{{ route('company.routes') }}">مسح البحث</a>@endif
             </form>
+            <nav class="atlas-map-controls" aria-label="المسارات المحفوظة">
+                @forelse($routes as $companyRoute)
+                    <a class="button button-small atlas-secondary" href="{{ request()->fullUrlWithQuery(['route' => $companyRoute->id]) }}#company-route-map" @if($companyRoute->is($selected)) aria-current="page" @endif>{{ $companyRoute->name }}</a>
+                @empty
+                    <p class="empty-state">لا توجد مسارات مطابقة.</p>
+                @endforelse
+            </nav>
+            <x-atlas-pagination :pages="$routes" anchor="saved-routes" />
+            </section>
         @endif
         <div id="company-route-map" class="leaflet-map" aria-label="خريطة مسارات الشركة"></div>
         <x-rainfall-controls />

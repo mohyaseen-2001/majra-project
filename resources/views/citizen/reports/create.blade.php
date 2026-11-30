@@ -19,8 +19,7 @@
     @vite('resources/js/maps.js')
     <script type="module">
         const L = window.L;
-        const picker = L.map('report-picker').setView([31.2, 36.2], 7);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(picker);
+        const picker = window.majraMaps.createJordanMap('report-picker');
         let chosenMarker;
         const setPoint = (lat, lng, source = 'map') => {
             document.getElementById('report-lat').value = lat.toFixed(7);

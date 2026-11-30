@@ -1,6 +1,7 @@
 <x-app-layout>
     <div class="ops-heading">
-        <div><span class="eyebrow"><span class="live-dot"></span> مركز المتابعة</span><h1>أهلاً، {{ auth()->user()->name }}</h1><p>تابع مخاطر السيول وإغلاقات الطرق، أو أرسل بلاغاً جديداً.</p></div>
+        <div><span class="eyebrow atlas-identity"><x-jordan-flag /> مركز المتابعة</span><h1>أهلاً، {{ auth()->user()->name }}</h1><p>تابع مخاطر السيول وإغلاقات الطرق، أو أرسل بلاغاً جديداً.</p></div>
+        <a class="button" href="{{ route('map') }}">خريطة التنبيهات</a>
     </div>
     <div class="ops-stats">
         <div class="ops-stat"><span>نوع الحساب</span><strong>مواطن</strong></div>
