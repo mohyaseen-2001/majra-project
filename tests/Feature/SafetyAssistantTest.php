@@ -27,6 +27,22 @@ class SafetyAssistantTest extends TestCase
         $this->assertSame(3, preg_match_all('/^\d\. /m', $answer));
     }
 
+    public function test_hospital_chat_recognizes_prince_hasan_suburb_and_explains_missing_streets(): void
+    {
+        $response = $this->postJson('/api/safety-assistant', [
+            'question' => 'في منطقة ضاحية الامير حسن',
+            'hospital_location_reply' => true,
+        ])->assertOk()->assertJsonMissingPath('awaiting_hospital_location');
+        $this->assertStringContainsString('ضاحية الأمير حسن، عمّان', $response->json('answer'));
+        $this->assertSame(3, preg_match_all('/^\d\. /m', $response->json('answer')));
+
+        $response = $this->postJson('/api/safety-assistant', [
+            'question' => 'شارع النقب',
+            'hospital_location_reply' => true,
+        ])->assertOk()->assertJsonPath('awaiting_hospital_location', true);
+        $this->assertStringContainsString('ما قدرت أحدد موقع هالشارع', $response->json('answer'));
+    }
+
     use RefreshDatabase;
 
     public function test_the_assistant_appears_once_on_public_and_citizen_pages(): void

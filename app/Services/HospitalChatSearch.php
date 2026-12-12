@@ -16,8 +16,14 @@ class HospitalChatSearch
             $query = '';
         }
 
-        $name = $this->normalized($query);
+        $name = preg_replace('/^(?:منطقه|منطقة|area of)\s+/u', '', $this->normalized($query));
         $places = json_decode(file_get_contents(resource_path('data/jordan-chat-places.json')), true);
+        // GeoNames lists multiple Prince Hasan neighborhoods. The suburb alias refers
+        // specifically to the one in Amman's Al-Nasr district (GeoNames 11075959).
+        $places[] = ['Prince Hasan Suburb, Amman', 'ضاحية الأمير حسن، عمّان', 31.96042, 35.98235, [
+            'ضاحية الأمير حسن', 'ضاحية الأمير الحسن', 'ضاحية الأمير حسن عمان',
+            'Prince Hasan Suburb', 'Prince Hassan Suburb',
+        ]];
         $matches = [];
         foreach ($name === '' ? [] : $places as $place) {
             foreach ($place[4] as $alias) {
@@ -29,6 +35,14 @@ class HospitalChatSearch
         }
 
         if (count($matches) !== 1) {
+            if (preg_match('/^(?:شارع|street)\s+/iu', $name)) {
+                return [
+                    'answer' => $english
+                        ? 'I could not locate that street. Type the neighborhood or a nearby public landmark so I can estimate the distance from there.'
+                        : 'ما قدرت أحدد موقع هالشارع. اكتب اسم الحي أو معلم عام قريب منه، وبحسبلك المسافة التقريبية من هناك.',
+                    'awaiting_hospital_location' => true,
+                ];
+            }
             return [
                 'answer' => $english
                     ? 'Type a specific public landmark or area in Jordan so I can identify one location. For example: Amman.'
