@@ -4,9 +4,9 @@ namespace App\Services;
 
 class HospitalFinderService
 {
-    public function nearby(float $latitude, float $longitude, int $radiusKm = 15): array
+    public function nearby(float $latitude, float $longitude, ?int $radiusKm = 15): array
     {
-        $radiusKm = min(max($radiusKm, 1), 25);
+        $radiusKm = $radiusKm === null ? null : min(max($radiusKm, 1), 25);
         $path = resource_path('data/jordan-hospitals.json');
         $snapshot = is_readable($path) ? json_decode(file_get_contents($path), true) : null;
         if (empty($snapshot['hospitals'])) {
@@ -16,7 +16,7 @@ class HospitalFinderService
         $nearby = [];
         foreach ($snapshot['hospitals'] as $hospital) {
             $distance = $this->distanceKm($latitude, $longitude, $hospital['latitude'], $hospital['longitude']);
-            if ($distance <= $radiusKm) {
+            if ($radiusKm === null || $distance <= $radiusKm) {
                 $nearby[] = $hospital + ['distance_km' => $distance, 'phone' => null, 'emergency' => false];
             }
         }

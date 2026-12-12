@@ -93,6 +93,8 @@ The Operations plan ($39 USD per month) is the only paid plan offered to new sub
 
 ## Optional integrations
 
+Hospital lookup in the chat resolves typed public place names locally using a Jordan extract from [GeoNames](https://www.geonames.org/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The extract includes populated places and landmarks, with Arabic aliases where available. The chat uses the hospital snapshot described below and reports straight-line distance from the matched reference point.
+
 The Jordan atlas works with OpenStreetMap by default. To enable Mapbox GL JS, add a public Mapbox token (starts with `pk.`) as `VITE_MAPBOX_TOKEN` in `.env`, then rebuild with `npm run build`. To apply custom Mapbox Studio styles in both themes, set `VITE_MAPBOX_STYLE_LIGHT` and `VITE_MAPBOX_STYLE_DARK` to the respective style URLs. The simplified Jordan boundary comes from [geoBoundaries, JOR ADM0](https://www.geoboundaries.org/api/current/gbOpen/JOR/ADM0/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The landing-page terrain lines are illustrative.
 
 Keep API keys and payment secrets in the ignored local `.env` file. Never commit `.env` or paste secret values into this README.

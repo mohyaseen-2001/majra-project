@@ -12,6 +12,21 @@ use Tests\TestCase;
 
 class SafetyAssistantTest extends TestCase
 {
+    public function test_hospital_chat_accepts_a_typed_location_reply(): void
+    {
+        $this->postJson('/api/safety-assistant', ['question' => 'وين أقرب مستشفى؟'])
+            ->assertOk()->assertJsonPath('awaiting_hospital_location', true);
+
+        $response = $this->postJson('/api/safety-assistant', [
+            'question' => 'عمّان',
+            'hospital_location_reply' => true,
+        ])->assertOk()->assertJsonMissingPath('map_url');
+
+        $answer = $response->json('answer');
+        $this->assertStringContainsString('المسافة بخط مستقيم', $answer);
+        $this->assertSame(3, preg_match_all('/^\d\. /m', $answer));
+    }
+
     use RefreshDatabase;
 
     public function test_the_assistant_appears_once_on_public_and_citizen_pages(): void
@@ -100,7 +115,7 @@ class SafetyAssistantTest extends TestCase
         ])]);
 
         $this->postJson('/api/safety-assistant', ['question' => 'Where can I find urgent care?'])
-            ->assertOk()->assertJsonPath('answer', 'افتح الخريطة واستخدم خيار المستشفيات لعرض بيانات OpenStreetMap المتاحة. إذا كانت حالة طارئة فاتصل بـ911؛ قد لا تكون بيانات الخريطة كاملة أو محدثة.');
+            ->assertOk()->assertJsonPath('awaiting_hospital_location', true);
     }
     public function test_emergency_question_returns_official_emergency_guidance(): void
     {
