@@ -20,18 +20,18 @@
         <section class="hero-section" aria-labelledby="hero-title">
             <div class="hero-copy">
                 <div class="eyebrow atlas-identity"><x-jordan-flag /> منصة أردنية للإنذار المبكر</div>
-                <h1 id="hero-title">اعرف الخطر<br><em>قبل ما يصير بطريقك</em></h1>
-                <p class="hero-lede">صورة أوضح عن السيول وإغلاقات الطرق — تجمع البلاغات والتنبيهات في مكان واحد، لتوصل المعلومة للناس وقت ما تفرق.</p>
+                <h1 id="hero-title">طريقك مفتوح؟<br><em>شيّك قبل ما تطلع.</em></h1>
+                <p class="hero-lede">شوف تنبيهات السيول وإغلاقات الطرق على خريطة الأردن قبل ما تختار مسارك.</p>
                 <div class="hero-actions">
                     @if(auth()->guest() || auth()->user()->hasRole('citizen'))
-                        <a class="button" href="{{ route('map') }}">خريطة التنبيهات <span aria-hidden="true">←</span></a>
+                        <a class="button" href="{{ route('map') }}">افتح خريطة المخاطر <span aria-hidden="true">←</span></a>
                         <a class="button atlas-secondary" href="{{ route('reports.create') }}">بلّغ عن خطر</a>
                     @else
                         <a class="button" href="{{ route('dashboard') }}">لوحة المتابعة <span aria-hidden="true">←</span></a>
-                        <a class="text-link" href="#how-it-works">اكتشف الفكرة <span aria-hidden="true">↓</span></a>
+                        <a class="text-link" href="{{ route('about') }}">كيف بشتغل مَجرى؟</a>
                     @endif
                 </div>
-                <div class="hero-note"><span class="note-icon" aria-hidden="true">⌖</span><span>ما بنتتبع موقعك بالخلفية.<br><b>موقعك إلك — بتشاركه بإذنك.</b></span></div>
+                <div class="hero-note"><span class="note-icon" aria-hidden="true">⌖</span><span>موقعك ما بنشاركه إلا بإذنك.</span></div>
             </div>
 
             <div class="radar-wrap" aria-label="تصور بصري لغرفة عمليات مَجرى">
@@ -41,10 +41,7 @@
                     <div class="map-scene" id="map-preview" data-atlas-motion>
                         <div class="contour contour-one"></div><div class="contour contour-two"></div><div class="contour contour-three"></div>
                         <img class="atlas-outline" src="{{ asset('images/jordan-atlas.svg') }}" width="546" height="540" alt="حدود الأردن">
-                        <span class="map-caption">معاينة توضيحية</span>
-                    </div>
-                    <div class="radar-footer">
-                        <div><span class="footer-label">حدود الخريطة</span><a class="text-link" href="https://www.geoboundaries.org/">geoBoundaries</a> · <a class="text-link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
+                        <span class="map-caption">خريطة الأردن</span>
                     </div>
                 </div>
             </div>
@@ -54,7 +51,7 @@
             <header class="card-heading">
                 <div><h2 id="atlas-live-title">التنبيهات السارية</h2></div>
                 @if(auth()->guest() || auth()->user()->hasRole('citizen'))
-                    <a class="text-link" href="{{ route('map') }}#current-alerts">عرض الكل</a>
+                    <a class="text-link" href="{{ route('alerts.index') }}">عرض الكل</a>
                 @endif
             </header>
             <div class="atlas-live-grid">
@@ -74,24 +71,20 @@
                 @endif
             </div>
         </section>
-        <section class="mission-strip" id="how-it-works">
-            <div class="strip-label"><div><small>الفكرة</small><strong>من المعلومة إلى قرار أوضح</strong></div></div>
-            <p>بلاغات المواطنين، فحص الصورة بالذكاء الاصطناعي، ومراجعة بشرية — ضمن مسار واحد يوضح مصدر كل معلومة.</p>
-            <a class="landing-about-link" href="{{ route('about') }}">اعرف كيف بشتغل مَجرى <span aria-hidden="true">←</span></a>
-        </section>
-
-        <section class="roles-section" id="for-who">
-            <div class="section-heading"><div><h2>كل طرف يضيف <em>صورة أوضح</em></h2></div></div>
-            <div class="role-grid">
-                <article class="role-card role-citizen"><span class="role-number">01 / المواطن</span><span class="role-icon" aria-hidden="true">⌖</span><h3>بلّغ. تابع. خليك بأمان.</h3><p>شارك موقع الخطر وصورته، تابع حالة بلاغك، واطّلع على دليل السلامة.</p><span class="role-line"></span></article>
-                <article class="role-card role-ai"><span class="role-number">02 / التحقق</span><span class="role-icon" aria-hidden="true">◉</span><h3>تحقق يساعد المراجعة</h3><p>يحلّل مَجرى الصورة وينشر البلاغات الواضحة، ويُحيل الحالات الملتبسة إلى فريق المراجعة.</p><span class="role-line"></span></article>
-                <article class="role-card role-ops"><span class="role-number">03 / العمليات</span><span class="role-icon" aria-hidden="true">⌘</span><h3>معلومة موثّقة، قرار أسرع</h3><p>الأدمن يراجع البلاغات ويدير التنبيهات وإغلاقات الطرق من لوحة واحدة.</p><span class="role-line"></span></article>
-                <article class="role-card role-company"><span class="role-number">04 / الشركات</span><span class="role-icon" aria-hidden="true">▤</span><h3>راقب مناطق عملك</h3><p>مساحات متابعة وتقارير مخاطر تساعد فرق التشغيل على الاستعداد.</p><span class="role-line"></span></article>
-            </div>
-        </section>
-        <section class="atlas-landing-end atlas-home-end" aria-labelledby="home-next">
-            <div><h2 id="home-next">قبل ما تطلع، شيّك وضع الطريق</h2><p>الخريطة بتجمع التنبيهات السارية وإغلاقات الطرق في مكان واحد.</p></div>
-            <x-landing-actions />
+        <section class="atlas-live landing-faq" aria-labelledby="landing-faq-title">
+            <h2 id="landing-faq-title">أسئلة شائعة</h2>
+            <details class="citizen-card">
+                <summary>هل لازم أعمل حساب؟</summary>
+                <p>بتقدر تشوف أبرز التنبيهات على الرئيسية بدون حساب. لفتح الخريطة أو إرسال بلاغ، سجّل دخولك.</p>
+            </details>
+            <details class="citizen-card">
+                <summary>إذا ما في تنبيه بمنطقتي، يعني الطريق آمن؟</summary>
+                <p>غياب التنبيه يعني إنه ما في تنبيه منشور وسارٍ للمنطقة بمَجرى. وضع الطريق ممكن يتغيّر قبل ما يظهر تحديث، فتابع تنبيهات الجهات الرسمية قبل ما تطلع.</p>
+            </details>
+            <details class="citizen-card">
+                <summary>هل مَجرى بتتبّع موقعي؟</summary>
+                <p>مَجرى ما بتتبّع موقعك بالخلفية. إذا ضغطت «موقعي» على الخريطة، المتصفح بطلب إذنك لتحديد موقعك مرة واحدة.</p>
+            </details>
         </section>
     </main>
 

@@ -18,5 +18,8 @@
             <button type="submit">إرسال</button>
         </form>
     </div>
-    <button type="button" class="chat-toggle" data-chat-toggle aria-controls="safety-assistant-chat" aria-expanded="false">مساعد السلامة ◉</button>
+    <button type="button" class="chat-toggle cloud-toggle" data-chat-toggle aria-label="مساعد السلامة" aria-controls="safety-assistant-chat" aria-expanded="false">
+        <span class="cloud-greeting" aria-hidden="true">كيف بقدر أساعدك؟</span>
+        <span class="cloud-shape" aria-hidden="true"><span class="cloud-face"></span></span>
+    </button>
 </aside>

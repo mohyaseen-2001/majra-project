@@ -11,6 +11,6 @@
                 <div class="citizen-card empty-state">لا توجد بلاغات موثّقة بعد. يمكنك المساهمة ببلاغ واضح مع صورة وموقع.</div>
             @endforelse
         </div>
-        <div class="pagination-wrap">{{ $reports->links() }}</div>
+        <x-atlas-pagination :pages="$reports" />
     </section>
 </x-app-layout>

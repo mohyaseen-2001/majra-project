@@ -19,19 +19,9 @@
             <div id="majra-map" class="leaflet-map" role="region" aria-label="خريطة الأردن والبلاغات"></div>
             <aside class="citizen-card atlas-map-panel">
                 <section data-map-detail aria-live="polite" hidden></section>
-                <section id="current-alerts"><div class="card-heading"><span class="card-icon" aria-hidden="true">!</span><div><h2>{{ $showAlertHistory ? 'سجل التنبيهات' : 'التنبيهات الحالية' }}</h2><p>{{ $alerts->total() }} <span>{{ $showAlertHistory ? 'تنبيه منتهٍ' : 'تنبيه سارٍ' }}</span></p></div></div>
-                <nav class="atlas-map-controls" aria-label="نوع التنبيهات">
-                    <a class="text-link" href="{{ request()->fullUrlWithQuery(['alert_view' => 'current', 'alerts_page' => null]) }}#current-alerts" @if(!$showAlertHistory) aria-current="page" @endif>السارية</a>
-                    <a class="text-link" href="{{ request()->fullUrlWithQuery(['alert_view' => 'history', 'alerts_page' => null]) }}#current-alerts" @if($showAlertHistory) aria-current="page" @endif>السجل</a>
-                </nav>
-                @forelse($alerts as $alert)
-                    <article class="mini-alert" data-atlas-row><span class="severity-tag severity-{{ $alert->severity }}">{{ $alert->severity === 'critical' ? 'طارئ' : ($alert->severity === 'warning' ? 'تحذير' : 'معلومة') }}</span><div><strong>{{ $alert->title }}</strong><p>{{ $alert->message }}</p><small>{{ $alert->area_name ?: 'الأردن' }} · {{ $alert->source === 'demo' ? 'عرض تجريبي' : 'مَجرى' }}</small>
-                        @if($alert->published_at)<small><time datetime="{{ $alert->published_at->toIso8601String() }}">{{ $alert->published_at->timezone('Asia/Amman')->format('d/m/Y H:i') }}</time></small>@endif
-                    </div></article>
-                @empty
-                    <p class="empty-state">{{ $showAlertHistory ? 'لا توجد تنبيهات منتهية في السجل.' : 'لا توجد تنبيهات نشطة الآن.' }}</p>
-                @endforelse
-                <x-atlas-pagination :pages="$alerts" anchor="current-alerts" />
+                <section id="current-alerts">
+                    <div class="card-heading"><span class="card-icon" aria-hidden="true">!</span><div><h2>التنبيهات الحالية</h2><p>{{ $activeAlertsCount }} تنبيه سارٍ</p></div></div>
+                    <a class="text-link" href="{{ route('alerts.index', array_filter(['area' => $area])) }}">عرض التنبيهات والسجل ←</a>
                 </section>
                 <section id="current-closures"><div class="card-heading"><span class="card-icon blue" aria-hidden="true">↗</span><div><h2>إغلاقات الطرق</h2><p>{{ $closures->total() }} <span>إغلاق ساري</span></p></div></div>
                 @forelse($closures as $closure)
@@ -128,7 +118,7 @@
                     : new Intl.DateTimeFormat(document.documentElement.lang, { timeZone: 'Asia/Amman', dateStyle: 'short', timeStyle: 'short' }).format(updated);
                 main.textContent = `${data.condition} · ${current.temperature_2m ?? '—'}°`;
                 extra.textContent = `احتمال هطول ${data.precipitation_probability ?? '—'}٪ · رطوبة ${current.relative_humidity_2m ?? '—'}٪ · آخر تحديث ${updatedLabel}${data.stale ? ' · بيانات محفوظة' : ''}`;
-                document.getElementById('weather-source').textContent=data.source||'Open-Meteo';
+                document.getElementById('weather-source').textContent = data.model + ' عبر ' + data.source;
             } catch { main.textContent='الطقس غير متاح حالياً'; extra.textContent='ستظهر آخر بيانات محفوظة عند توفرها.'; }
         };
         document.getElementById('weather-refresh').addEventListener('click',loadWeather); loadWeather();

@@ -82,10 +82,12 @@ class SiteWorkflowTest extends TestCase
             ->assertDontSee('Atlas alert 098')->assertDontSee('Atlas scheduled alert');
 
         $this->actingAs(User::factory()->citizen()->create())->get('/map')->assertOk()
-            ->assertViewHas('alerts', fn ($alerts) => $alerts->count() === 5 && $alerts->total() === 100)
-            ->assertSee('Atlas alert 097')->assertDontSee('Atlas alert 096')->assertDontSee('Atlas expired alert');
-        $this->get('/map?alerts_page=20')->assertOk()->assertSee('Atlas alert 002')->assertDontSee('Atlas alert 001');
-        $this->get('/map?alert_view=history')->assertOk()->assertSee('Atlas expired alert')->assertDontSee('Atlas alert 001');
+            ->assertViewHas('activeAlertsCount', 100)->assertSee(route('alerts.index'))->assertDontSee('Atlas alert 001');
+        $this->get('/alerts')->assertOk()
+            ->assertViewHas('alerts', fn ($alerts) => $alerts->count() === 6 && $alerts->total() === 100)
+            ->assertSee('Atlas alert 096')->assertDontSee('Atlas alert 095')->assertDontSee('Atlas expired alert');
+        $this->get('/alerts?page=17')->assertOk()->assertSee('Atlas alert 002')->assertDontSee('Atlas alert 001');
+        $this->get('/alerts?alert_view=history')->assertOk()->assertSee('Atlas expired alert')->assertDontSee('Atlas alert 001');
     }
 
     public function test_citizen_report_upload_manual_review_points_and_resolution(): void

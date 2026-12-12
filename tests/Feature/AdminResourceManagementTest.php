@@ -162,6 +162,7 @@ class AdminResourceManagementTest extends TestCase
         $this->assertTrue(\App\Models\Alert::findOrFail($alertId)->expires_at->equalTo($end));
         $this->assertTrue(\App\Models\RoadClosure::findOrFail($roadId)->ends_at->equalTo($end));
         $this->actingAs(User::factory()->citizen()->create())->get('/map')
-            ->assertSee('Timed demo alert')->assertSee('Timed demo road closure');
+            ->assertSee('Timed demo road closure');
+        $this->get('/alerts')->assertSee('Timed demo alert');
     }
 }

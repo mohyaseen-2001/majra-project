@@ -9,10 +9,12 @@
             <a href="{{ route('register') }}">إنشاء حساب</a>
         @endguest
     </nav>
-    @auth
-        <a class="button button-small" href="{{ route('dashboard') }}">لوحة المتابعة</a>
-    @else
-        <a class="button button-small" href="{{ route('login') }}">تسجيل الدخول</a>
-    @endauth
+    <div class="public-header-actions">
+        @auth
+            <a class="button button-small" href="{{ route('dashboard') }}">لوحة المتابعة</a>
+        @else
+            <a class="button button-small" href="{{ route('login') }}">تسجيل الدخول</a>
+        @endauth
+    </div>
 </header>
 <x-safety-assistant />

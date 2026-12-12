@@ -5,6 +5,13 @@
 .majra-preferences { display: flex; align-items: center; gap: .3rem; flex-shrink: 0; }
 .majra-preferences select, .majra-preferences button { min-height: 36px; background: var(--panel); color: var(--white); border: 1px solid var(--line); border-radius: 6px; padding: .25rem .6rem; cursor: pointer; font-size: .85rem; }
 .preferences-nav { display: flex; justify-content: flex-end; padding: .5rem 1rem; }
+.site-header:has(.public-header-actions) { height: auto; min-height: 92px; flex-wrap: wrap; gap: .65rem 1rem; padding-block: .65rem; }
+.site-header .site-nav { flex-wrap: wrap; gap: .65rem clamp(.75rem, 2vw, 2rem); }
+.public-header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; max-width: 100%; }
+.public-header-actions > .button { flex: none; white-space: nowrap; }
+.public-header-actions .majra-preferences { gap: .4rem; }
+.public-header-actions > .button, .public-header-actions .majra-preferences :is(select, button) { min-height: 40px; }
+.public-header-actions .majra-preferences button { min-width: 40px; }
 @media (max-width: 900px) {
     .site-header:has(.majra-preferences), .admin-topbar:has(.majra-preferences) { flex-wrap: wrap; height: auto; gap: .5rem; padding-block: .5rem; }
 }

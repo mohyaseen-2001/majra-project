@@ -1,7 +1,7 @@
 import axios from 'axios';
 import L from 'leaflet';
 
-function rainfallDetails(rain, forecast, stale) {
+function rainfallDetails(rain, forecast, stale, model, source) {
     const english = document.documentElement.lang === 'en';
     const locale = english ? 'en-GB' : 'ar-JO';
     const formatTime = new Intl.DateTimeFormat(locale, {
@@ -15,10 +15,10 @@ function rainfallDetails(rain, forecast, stale) {
         : '';
 
     return [
-        (english ? 'Last complete hour: ' : 'آخر ساعة مكتملة: ') + amount(rain?.hour_1_mm),
         (english ? 'Estimated for the last 3 hours: ' : 'الهطول المقدّر لآخر ٣ ساعات: ') + amount(rain?.hours_3_mm) + period(rain),
         (english ? 'Forecast for the next 3 full hours: ' : 'الهطول المتوقّع للـ٣ ساعات الكاملة القادمة: ') + amount(forecast?.hours_3_mm) + period(forecast),
-        'Open-Meteo' + (stale ? (english ? ' · Last saved data' : ' · آخر بيانات محفوظة') : ''),
+        [model, source].filter(Boolean).join(' · ')
+            + (stale ? (english ? ' · Last saved data' : ' · آخر بيانات محفوظة') : ''),
     ];
 }
 
@@ -50,7 +50,7 @@ export function attachRainfallLayer(map, controls) {
             const { data } = await axios.get(controls.dataset.rainfallEndpoint, { params: { latitude: lat, longitude: lng } });
             const rain = data.recent_precipitation;
             const forecast = data.upcoming_precipitation;
-            if (rain?.hour_1_mm == null && rain?.hours_3_mm == null && forecast?.hours_3_mm == null) {
+            if (rain?.hours_3_mm == null && forecast?.hours_3_mm == null) {
                 rainStatus.textContent = 'تقدير الهطول غير متاح لهذه النقطة.';
                 return;
             }
@@ -64,7 +64,7 @@ export function attachRainfallLayer(map, controls) {
                 rainPoints.delete(first);
             }
             const block = document.createElement('div');
-            const lines = rainfallDetails(rain, forecast, data.stale);
+            const lines = rainfallDetails(rain, forecast, data.stale, data.model, data.source);
             showDetails(block, lines);
             const point = L.circleMarker([latitude, longitude], { radius: 11, color: '#075985', fillColor: '#38bdf8', fillOpacity: .85, weight: 3 })
                 .addTo(rainLayer).bindPopup(block).openPopup();

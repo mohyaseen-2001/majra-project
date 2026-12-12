@@ -17,8 +17,8 @@
         <section class="atlas-about-hero" aria-labelledby="about-title">
             <div>
                 <span class="eyebrow atlas-identity">عن مَجرى</span>
-                <h1 id="about-title">اعرف شو صار على الطريق، <em>قبل ما تطلع.</em></h1>
-                <p>مَجرى منصة أردنية تجمع تنبيهات السيول وإغلاقات الطرق وبلاغات المواطنين على خريطة واحدة. شوف المكان، مصدر المعلومة، ووقت تحديثها قبل ما تقرر مسارك.</p>
+                <h1 id="about-title">كيف بشتغل <em>مَجرى؟</em></h1>
+                <p>من أول صورة يرفعها المواطن لحد ما يظهر البلاغ على الخريطة، هاي الصفحة بتوضح مين براجع البلاغ وكيف تعرف مصدر المعلومة ووقت تحديثها.</p>
                 <x-landing-actions secondary="workflow" />
             </div>
             <figure class="atlas-about-preview">
@@ -57,8 +57,8 @@
         </section>
 
         <section class="atlas-landing-end" aria-labelledby="about-next">
-            <div><h2 id="about-next">قبل ما تطلع، شيّك وضع الطريق</h2><p>الخريطة بتجمع التنبيهات السارية وإغلاقات الطرق في مكان واحد.</p></div>
-            <x-landing-actions />
+            <div><h2 id="about-next">عندك سؤال عن البلاغات أو البيانات؟</h2><p>تواصل مع فريق مَجرى إذا بدك تعرف أكثر عن مصادر المعلومات أو آلية مراجعة البلاغات.</p></div>
+            <a class="button" href="{{ route('contact') }}">تواصل معنا</a>
         </section>
     </main>
     @include('layouts.public-footer')

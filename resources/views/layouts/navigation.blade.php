@@ -2,7 +2,7 @@
     <a class="brand" href="{{ route('home') }}">@include('layouts.brand-mark')<span>مَجرى<small>غرفة عمليات السيول</small></span></a>
     <div class="ops-nav-links">
         @if(Auth::user()->hasRole('citizen'))
-            <a href="{{ route('map') }}">الخريطة</a><a href="{{ route('feed') }}">البلاغات</a><a href="{{ route('reports.create') }}">أرسل بلاغاً</a>
+            <a href="{{ route('map') }}">الخريطة</a><a href="{{ route('alerts.index') }}" @if(request()->routeIs('alerts.index')) aria-current="page" @endif>التنبيهات</a><a href="{{ route('feed') }}">البلاغات</a><a href="{{ route('reports.create') }}">أرسل بلاغاً</a>
         @elseif(Auth::user()->hasRole('company'))
             <a href="{{ route('company.dashboard') }}">لوحة الشركة</a><a href="{{ route('company.areas') }}">مناطقي</a><a href="{{ route('company.reports') }}">التقارير</a><a href="{{ route('company.subscription') }}">الاشتراك</a>
         @else

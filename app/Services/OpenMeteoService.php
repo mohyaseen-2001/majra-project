@@ -8,9 +8,12 @@ use Illuminate\Support\Carbon;
 
 class OpenMeteoService
 {
-    public function current(float $latitude, float $longitude): array
+    public function current(float $latitude, float $longitude, ?string $model = null): array
     {
         $key = sprintf('majra:weather:%s:%s', round($latitude, 2), round($longitude, 2));
+        if ($model !== null) {
+            $key .= ':'.$model;
+        }
         $cached = Cache::get($key);
         if (is_array($cached) && array_key_exists('hourly_precipitation_mm', $cached)) {
             return $cached + ['stale' => false];
@@ -25,7 +28,7 @@ class OpenMeteoService
                 'forecast_days' => 2,
                 'past_days' => 1,
                 'timezone' => 'Asia/Amman',
-            ])->throw()->json();
+            ] + ($model === null ? [] : ['models' => $model]))->throw()->json();
 
             if (! is_array($response['current'] ?? null) || ! is_string($response['current']['time'] ?? null)) {
                 throw new \UnexpectedValueException('Open-Meteo response is missing current conditions.');

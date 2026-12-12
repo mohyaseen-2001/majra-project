@@ -41,6 +41,8 @@ class WeatherLookupTest extends TestCase
             ->assertJsonPath('recent_precipitation.hours_3_mm', 6.6)
             ->assertJsonPath('recent_precipitation.estimated', true)
             ->assertJsonPath('recent_precipitation.period_ends_at', '2026-11-29T00:00:00+03:00')
+            ->assertJsonPath('model', 'NOAA GFS')
+            ->assertJsonMissingPath('model_estimates')
             ->assertJsonPath('upcoming_precipitation', null);
 
         $company = Company::factory()->for(User::factory()->create(['role' => 'company']))->create();
@@ -49,6 +51,7 @@ class WeatherLookupTest extends TestCase
         $company->subscriptions()->create(['subscription_plan_id' => $plan->id, 'status' => 'active', 'ends_at' => now()->addMonth()]);
         $this->get('/company/routes')->assertOk()->assertSee('data-rainfall-endpoint', false);
         $this->getJson('/api/rainfall'.$coordinates)->assertOk()->assertJsonPath('recent_precipitation.hours_3_mm', 6.6);
+        Http::assertSent(fn ($request) => ($request['models'] ?? null) === 'gfs_seamless');
     }
 
     public function test_forecast_uses_three_full_future_hours_and_moves_forward_on_cached_data(): void

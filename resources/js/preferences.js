@@ -1,7 +1,9 @@
 import userPageEnglish from './user-page-en.json';
+import interfaceEnglish from './interface-en.json';
 
 const translations = {
     ...userPageEnglish,
+    ...interfaceEnglish,
     'عن مَجرى · أطلس السيول في الأردن': 'About Majra · Jordan Flood Atlas',
     'اعرف شو صار على الطريق،': 'Know what’s happening on the road,',
     'قبل ما تطلع.': 'before you leave.',
@@ -111,12 +113,23 @@ const mixedPattern = new RegExp(Object.keys(mixedLabels).join('|'), 'g');
 function englishText(text) {
     if (Object.hasOwn(translations, text)) return translations[text];
     return text.split(/(\s*·\s*|\s+\/\s+)/).map(part => {
-        if (Object.hasOwn(translations, part)) return translations[part];
+        const key = part.trim();
+        if (Object.hasOwn(translations, key)) return part.replace(key, () => translations[key]);
+        const count = key.match(/^(\d+)\s+(تنبيه سارٍ|تنبيه منتهٍ|بلاغ|بلاغاً موثّقاً|نقطة موثوقية|كم)$/u);
+        if (count) {
+            const units = { 'بلاغ': 'reports', 'بلاغاً موثّقاً': 'verified reports', 'نقطة موثوقية': 'reliability points', 'كم': 'km' };
+            return part.replace(key, () => count[1] + ' ' + (units[count[2]] ?? translations[count[2]]));
+        }
+        const prefixed = key.match(/^(الحالة:|حذف البلاغ)\s+(.+)$/u);
+        if (prefixed) {
+            const label = prefixed[1] === 'الحالة:' ? 'Status:' : 'Delete report';
+            return part.replace(key, () => label + ' ' + (translations[prefixed[2]] ?? prefixed[2]));
+        }
         return part.replace(mixedPattern, label => mixedLabels[label]);
     }).join('');
 }
 const ignored = 'script, style, code, [translate="no"]';
-const attributes = ['placeholder', 'aria-label', 'title'];
+const attributes = ['placeholder', 'aria-label', 'title', 'alt'];
 let lang = localStorage.getItem('majra-language') === 'en' ? 'en' : 'ar';
 
 function translateText(node) {
@@ -136,9 +149,10 @@ function translateElement(element) {
     for (const name of attributes) {
         if (!element.hasAttribute(name)) continue;
         const original = element.getAttribute('data-original-' + name) ?? element.getAttribute(name);
-        if (!Object.hasOwn(translations, original)) continue;
+        const translated = englishText(original);
+        if (translated === original) continue;
         element.setAttribute('data-original-' + name, original);
-        element.setAttribute(name, lang === 'en' ? translations[original] : original);
+        element.setAttribute(name, lang === 'en' ? translated : original);
     }
 }
 
@@ -169,7 +183,7 @@ if (!bar) {
     bar.className = 'preferences-nav';
     document.body.prepend(bar);
 }
-bar.append(controls);
+(bar.querySelector('.public-header-actions') ?? bar).append(controls);
 const select = controls.querySelector('select');
 const themeButton = controls.querySelector('.theme-toggle');
 const motionButton = controls.querySelector('.weather-motion-toggle');

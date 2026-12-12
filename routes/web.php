@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware('auth')->group(function () {
     Route::middleware('role:citizen')->group(function () {
         Route::get('/map', [ReportController::class, 'map'])->name('map');
+        Route::get('/alerts', [ReportController::class, 'alerts'])->name('alerts.index');
         Route::get('/feed', [ReportController::class, 'index'])->name('feed');
         Route::get('/reports/create', [ReportController::class, 'create'])->name('reports.create');
         Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');

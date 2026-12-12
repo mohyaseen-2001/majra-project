@@ -9,10 +9,13 @@ use Illuminate\Http\Request;
 
 class PublicMapDataController extends Controller
 {
+    private const WEATHER_MODEL = 'gfs_seamless';
+    private const WEATHER_MODEL_LABEL = 'NOAA GFS';
     public function weather(Request $request, OpenMeteoService $weather): JsonResponse
     {
         $location = $this->coordinates($request);
-        $data = $weather->current((float) $location['latitude'], (float) $location['longitude']);
+        $data = $weather->current((float) $location['latitude'], (float) $location['longitude'], self::WEATHER_MODEL);
+        $data['model'] = self::WEATHER_MODEL_LABEL;
         unset($data['recent_precipitation'], $data['hourly_precipitation_mm']);
         if ($data['available'] ?? false) {
             $data['condition'] = $weather->conditionLabel(isset($data['current']['weather_code']) ? (int) $data['current']['weather_code'] : null);
@@ -27,12 +30,13 @@ class PublicMapDataController extends Controller
         abort_unless($user->hasRole('admin') || $user->company?->subscriptions()->current()->paidPlan()->exists(), 403);
 
         $location = $this->coordinates($request);
-        $data = $weather->current((float) $location['latitude'], (float) $location['longitude']);
+        $data = $weather->current((float) $location['latitude'], (float) $location['longitude'], self::WEATHER_MODEL);
         $rainfall = $data['recent_precipitation'] ?? null;
         $forecast = $weather->upcomingPrecipitation($data);
 
         return response()->json([
             'source' => $data['source'],
+            'model' => self::WEATHER_MODEL_LABEL,
             'stale' => $data['stale'],
             'recent_precipitation' => $rainfall,
             'upcoming_precipitation' => $forecast,

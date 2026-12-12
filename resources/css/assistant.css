@@ -1,1 +1,111 @@
 .assistant-panel{position:fixed;z-index:1100;inset-inline-end:22px;bottom:22px;width:min(370px,calc(100vw - 44px));font-family:inherit;pointer-events:none}.chat-toggle{display:block;pointer-events:auto;margin-inline-start:auto;border:1px solid rgba(85,210,200,.4);border-radius:999px;padding:12px 17px;background:#0b2735;color:#dffaf6;box-shadow:0 8px 26px #02091299;cursor:pointer}.chat-box{display:none;pointer-events:auto;max-height:calc(100dvh - 92px);margin-bottom:10px;border:1px solid rgba(93,179,196,.28);border-radius:12px;background:#091a27f5;box-shadow:0 16px 46px #020912aa;overflow:auto}.chat-open .chat-box{display:block}.chat-head{padding:14px 16px;background:#102c3a;color:#e8f5f8}.chat-head strong{display:block}.chat-head small{color:#97b0bd}.chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}.chat-suggestions button{border:1px solid #244b5b;border-radius:99px;padding:6px 9px;background:#0a202e;color:#bcd2dc;font-size:10px;cursor:pointer}.chat-messages{height:210px;padding:10px 13px;overflow:auto}.chat-bubble{width:fit-content;max-width:90%;margin:8px 0;padding:9px 11px;border-radius:10px;background:#102938;color:#c6d7e0;font-size:11px;line-height:1.8}.chat-bubble.user{margin-inline-start:auto;background:#14515a;color:#e5fffb}.chat-form{display:flex;gap:7px;padding:10px;border-top:1px solid #203846}.chat-form input{min-width:0;flex:1;padding:9px 10px;border:1px solid #264455;border-radius:7px;background:#071521;color:white}.chat-form button{border:0;border-radius:7px;padding:0 12px;background:#168d91;color:white}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.chat-toggle.cloud-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 66px;
+    height: 58px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    isolation: isolate;
+}
+
+.cloud-shape {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 27px;
+    margin-top: 12px;
+    border-radius: 20px;
+    background: #c4f1f0;
+    filter: drop-shadow(0 4px 7px #061b2980);
+}
+
+.cloud-shape::before, .cloud-shape::after {
+    position: absolute;
+    content: '';
+    background: inherit;
+    border-radius: 50%;
+}
+
+.cloud-shape::before { width: 29px; height: 29px; top: -13px; left: 9px; }
+.cloud-shape::after { width: 22px; height: 22px; top: -8px; right: 6px; }
+
+.cloud-face {
+    position: relative;
+    z-index: 1;
+    width: 9px;
+    height: 6px;
+    border-bottom: 2px solid #174052;
+    border-radius: 0 0 50% 50%;
+}
+
+.cloud-face::before {
+    position: absolute;
+    top: -3px;
+    left: -4px;
+    width: 3px;
+    height: 3px;
+    content: '';
+    border-radius: 50%;
+    background: #174052;
+    box-shadow: 14px 0 #174052;
+}
+
+.cloud-greeting {
+    position: absolute;
+    inset-block-end: calc(100% + 5px);
+    inset-inline-end: 0;
+    width: max-content;
+    padding: .45rem .7rem;
+    border: 1px solid #357078;
+    border-radius: 12px;
+    background: #102d3a;
+    color: #def9fa;
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.cloud-greeting::after {
+    position: absolute;
+    inset-block-end: -5px;
+    inset-inline-end: 25px;
+    width: 8px;
+    height: 8px;
+    content: '';
+    background: inherit;
+    border-right: 1px solid #357078;
+    border-bottom: 1px solid #357078;
+    transform: rotate(45deg);
+}
+
+.cloud-toggle:is(:hover, :focus-visible) .cloud-shape { background: #e0fbfa; }
+.chat-open .cloud-greeting { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .cloud-toggle[aria-expanded="false"] .cloud-shape {
+        animation: cloud-float 6s ease-in-out infinite;
+    }
+
+    .cloud-toggle[aria-expanded="false"] .cloud-face {
+        animation: cloud-smile 6s ease-in-out infinite;
+    }
+}
+
+@keyframes cloud-float {
+    0%, 52%, 100% { transform: translateY(0); }
+    70% { transform: translateY(-4px) rotate(-2deg); }
+    85% { transform: translateY(-1px) rotate(1deg); }
+}
+
+@keyframes cloud-smile {
+    0%, 52%, 100% { border-bottom-left-radius: 50%; border-bottom-right-radius: 50%; }
+    70%, 85% { border-bottom-left-radius: 80%; border-bottom-right-radius: 80%; height: 8px; }
+}
+
