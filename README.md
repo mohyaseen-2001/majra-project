@@ -82,6 +82,8 @@ These credentials are for local academic demonstrations only. Change or remove t
 
 ## Demo walkthrough
 
+The Operations plan ($39 USD per month) is the only paid plan offered to new subscribers. Existing Area Monitoring subscriptions retain their benefits until expiration.
+
 - Sign in as a citizen and open `/map` to view hazards, alerts, closures, weather, and nearby hospitals. Open `/reports/create` to submit a photo and select a point on the map or request one-time browser location access.
 - Sign in as an administrator and open `/admin/reports` to inspect reports, review uncertain cases, and change publication decisions. The sidebar also links to road closures, alerts, accounts, companies, subscriptions, payments, contact messages, and subscription plans. The Blade management pages use Axios to call the protected REST endpoints under `/api/admin`.
 - Sign in as a company and open `/company/dashboard`. An active paid plan unlocks monitored areas, matching reports and closures, and area alerts. Reports and closures match by distance when a center is supplied, and by area name otherwise. Alerts use the saved area names.

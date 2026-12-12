@@ -56,15 +56,15 @@ class DatabaseSeeder extends Seeder
         $plans = [];
         foreach ([
             ['slug' => 'free', 'name' => 'مجانية', 'price' => 0, 'features' => ['الخريطة العامة', 'البلاغات العامة', 'دليل السلامة']],
-            ['slug' => 'monitor', 'name' => 'مراقبة المناطق', 'price' => 19, 'features' => ['مناطق متابعة محفوظة', 'تنبيهات مخصصة', 'تقارير مخاطر']],
+            ['slug' => 'monitor', 'name' => 'مراقبة المناطق', 'price' => 19, 'is_active' => false, 'features' => ['مناطق متابعة محفوظة', 'تنبيهات مخصصة', 'تقارير مخاطر']],
             ['slug' => 'operations', 'name' => 'العمليات', 'price' => 39, 'features' => ['كل مزايا مراقبة المناطق', 'سجل الإغلاقات', 'ملخصات تشغيلية']],
         ] as $plan) {
             $plans[$plan['slug']] = SubscriptionPlan::updateOrCreate(['slug' => $plan['slug']], $plan + ['currency' => 'USD', 'interval' => 'month', 'is_active' => true]);
         }
 
         \App\Models\Subscription::firstOrCreate(
-            ['company_id' => $company->id, 'subscription_plan_id' => $plans['monitor']->id],
-            ['status' => 'active', 'starts_at' => now()->subDays(5), 'ends_at' => now()->addDays(25)],
+            ['company_id' => $company->id],
+            ['subscription_plan_id' => $plans['operations']->id, 'status' => 'active', 'starts_at' => now()->subDays(5), 'ends_at' => now()->addDays(25)],
         );
         \App\Models\Subscription::firstOrCreate(
             ['company_id' => $expiredCompany->id, 'subscription_plan_id' => $plans['operations']->id],
