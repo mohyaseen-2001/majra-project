@@ -1,6 +1,14 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminDataController;
+use App\Http\Controllers\Admin\AdminAlertController;
+use App\Http\Controllers\Admin\AdminCompanyController;
+use App\Http\Controllers\Admin\AdminContactController;
+use App\Http\Controllers\Admin\AdminPaymentController;
+use App\Http\Controllers\Admin\AdminReportController;
+use App\Http\Controllers\Admin\AdminRoadClosureController;
+use App\Http\Controllers\Admin\AdminSubscriptionController;
+use App\Http\Controllers\Admin\AdminSubscriptionPlanController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\RoadClosureDraftController;
 use App\Http\Controllers\PublicMapDataController;
 use App\Http\Controllers\StripeWebhookController;
@@ -16,9 +24,23 @@ Route::post('safety-assistant', SafetyAssistantController::class)->middleware(['
 
 Route::middleware(['web', 'auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('road-closure-drafts', RoadClosureDraftController::class)->middleware('throttle:8,1')->name('admin.road-closure-drafts');
-    Route::get('{resource}', [AdminDataController::class, 'index'])->whereIn('resource', AdminDataController::RESOURCES);
-    Route::post('{resource}', [AdminDataController::class, 'store'])->whereIn('resource', AdminDataController::RESOURCES);
-    Route::get('{resource}/{record}', [AdminDataController::class, 'show'])->whereIn('resource', AdminDataController::RESOURCES);
-    Route::match(['put', 'patch'], '{resource}/{record}', [AdminDataController::class, 'update'])->whereIn('resource', AdminDataController::RESOURCES);
-    Route::delete('{resource}/{record}', [AdminDataController::class, 'destroy'])->whereIn('resource', AdminDataController::RESOURCES);
+    $resources = [
+        'reports' => AdminReportController::class,
+        'road-closures' => AdminRoadClosureController::class,
+        'alerts' => AdminAlertController::class,
+        'users' => AdminUserController::class,
+        'companies' => AdminCompanyController::class,
+        'subscriptions' => AdminSubscriptionController::class,
+        'payments' => AdminPaymentController::class,
+        'contacts' => AdminContactController::class,
+        'subscription-plans' => AdminSubscriptionPlanController::class,
+    ];
+
+    foreach ($resources as $resource => $controller) {
+        Route::get($resource, [$controller, 'index']);
+        Route::post($resource, [$controller, 'store']);
+        Route::get($resource.'/{record}', [$controller, 'show']);
+        Route::match(['put', 'patch'], $resource.'/{record}', [$controller, 'update']);
+        Route::delete($resource.'/{record}', [$controller, 'destroy']);
+    }
 });
